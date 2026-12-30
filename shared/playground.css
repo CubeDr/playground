@@ -101,17 +101,56 @@ body {
 
 .pg-domain-link {
   justify-self: center;
-  font-family: var(--pg-font-mono);
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--pg-text-muted);
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  padding: 4px 2px;
+  font-family: var(--pg-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.15s ease;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.pg-domain-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--pg-primary-gradient);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pg-domain-name {
+  color: rgba(238, 242, 248, 0.88);
+  transition: color 0.2s ease;
+}
+
+.pg-domain-tld {
+  background: var(--pg-primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 800;
 }
 
 .pg-domain-link:hover {
-  color: var(--pg-text);
+  filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.45));
+}
+
+.pg-domain-link:hover .pg-domain-name {
+  color: #fff;
+}
+
+.pg-domain-link:hover::after {
+  transform: scaleX(1);
 }
 
 .pg-brand:hover {
@@ -205,6 +244,6 @@ body {
   }
 
   .pg-domain-link {
-    font-size: 0.74rem;
+    font-size: 0.88rem;
   }
 }

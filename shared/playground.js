@@ -114,7 +114,9 @@
           <span class="pg-brand-name">Playground</span>
         </a>
 
-        <a href="https://hyuni.dev" class="pg-domain-link" target="_blank" rel="noopener noreferrer">hyuni.dev</a>
+        <a href="https://hyuni.dev" class="pg-domain-link" target="_blank" rel="noopener noreferrer">
+          <span class="pg-domain-name">hyuni</span><span class="pg-domain-tld">.dev</span>
+        </a>
 
         <div class="pg-header-right">
           <div class="pg-lang-switch" role="group" aria-label="${t('langSwitchAriaLabel')}">
