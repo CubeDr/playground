@@ -82,21 +82,14 @@ body {
   margin: 0 auto;
   min-height: var(--pg-header-h);
   padding: 10px 20px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.pg-header-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
+  gap: 12px;
 }
 
 .pg-brand {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -107,23 +100,18 @@ body {
 }
 
 .pg-domain-link {
+  justify-self: center;
   font-family: var(--pg-font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--pg-text-muted);
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: var(--pg-surface);
-  border: 1px solid var(--pg-border);
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  transition: color 0.15s ease;
 }
 
 .pg-domain-link:hover {
   color: var(--pg-text);
-  border-color: var(--pg-border-strong);
-  background: var(--pg-surface-hover);
 }
 
 .pg-brand:hover {
@@ -149,6 +137,7 @@ body {
 }
 
 .pg-header-right {
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -212,15 +201,10 @@ body {
 @media (max-width: 680px) {
   .pg-header-inner {
     padding: 10px 14px;
-    gap: 10px;
-  }
-
-  .pg-header-left {
-    gap: 7px;
+    gap: 8px;
   }
 
   .pg-domain-link {
-    font-size: 0.7rem;
-    padding: 3px 8px;
+    font-size: 0.74rem;
   }
 }
