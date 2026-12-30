@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Playground — 인터랙티브 웹 실험실 | hyuni.dev</title>
-    <meta name="description" content="지뢰 찾기(Minesweeper), 녹음 &amp; 역재생 오디오 스튜디오(REWIND) 등 다양한 인터랙티브 웹 실험과 미니 게임을 브라우저에서 바로 즐겨보세요.">
+    <meta name="description" content="지뢰 찾기(Minesweeper), 녹음 &amp; 역재생 오디오 스튜디오(REWIND), 생명 게임(Game of Life) 등 다양한 인터랙티브 웹 실험과 미니 게임을 브라우저에서 바로 즐겨보세요.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="naver-site-verification" content="fa36e4ed6c923795fef0c05105b3a49b179f3834" />
     <meta name="author" content="hyuni.dev">
@@ -17,7 +17,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Playground — hyuni.dev">
     <meta property="og:title" content="Playground — 인터랙티브 웹 실험실 | hyuni.dev">
-    <meta property="og:description" content="지뢰 찾기(Minesweeper), 녹음 &amp; 역재생 오디오 스튜디오(REWIND) 등 다양한 인터랙티브 웹 실험과 미니 게임을 브라우저에서 바로 즐겨보세요.">
+    <meta property="og:description" content="지뢰 찾기(Minesweeper), 녹음 &amp; 역재생 오디오 스튜디오(REWIND), 생명 게임(Game of Life) 등 다양한 인터랙티브 웹 실험과 미니 게임을 브라우저에서 바로 즐겨보세요.">
     <meta property="og:url" content="https://playground.hyuni.dev/">
     <meta property="og:image" content="https://playground.hyuni.dev/shared/og-playground.png">
     <meta property="og:image:width" content="1200">
@@ -28,7 +28,7 @@
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Playground — 인터랙티브 웹 실험실 | hyuni.dev">
-    <meta name="twitter:description" content="지뢰 찾기(Minesweeper), 녹음 &amp; 역재생 오디오 스튜디오(REWIND) 등 다양한 인터랙티브 웹 실험과 미니 게임을 브라우저에서 바로 즐겨보세요.">
+    <meta name="twitter:description" content="지뢰 찾기(Minesweeper), 녹음 &amp; 역재생 오디오 스튜디오(REWIND), 생명 게임(Game of Life) 등 다양한 인터랙티브 웹 실험과 미니 게임을 브라우저에서 바로 즐겨보세요.">
     <meta name="twitter:image" content="https://playground.hyuni.dev/shared/og-playground.png">
 
     <script type="application/ld+json">
@@ -69,6 +69,12 @@
                 "position": 2,
                 "name": "REWIND — 녹음 & 역재생 스튜디오",
                 "url": "https://playground.hyuni.dev/reverse/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "생명 게임 (Game of Life)",
+                "url": "https://playground.hyuni.dev/game-of-life/"
               }
             ]
           }
@@ -249,6 +255,14 @@
                 </div>
                 <p class="project-desc" data-i18n="reverseDesc">REWIND audio recording &amp; reverse playback studio. Record your voice or upload audio files to play them backwards!</p>
             </a>
+
+            <a href="game-of-life/" class="project-card" id="game-of-life-link">
+                <div class="project-card-head">
+                    <span class="project-icon" aria-hidden="true">🧬</span>
+                    <h2 class="project-title" data-i18n="gameOfLifeTitle">Game of Life</h2>
+                </div>
+                <p class="project-desc" data-i18n="gameOfLifeDesc">Interactive Conway's Game of Life simulator with classic presets, live drawing, speed, and wrap-around controls.</p>
+            </a>
         </main>
     </div>
 
@@ -256,23 +270,27 @@
         window.Playground.registerI18n({
             ko: {
                 pageTitle: 'Playground — 인터랙티브 웹 실험실 | hyuni.dev',
-                pageDescription: '지뢰 찾기(Minesweeper), 녹음 & 역재생 오디오 스튜디오(REWIND) 등 다양한 인터랙티브 웹 실험과 미니 게임을 브라우저에서 바로 즐겨보세요.',
+                pageDescription: '지뢰 찾기(Minesweeper), 녹음 & 역재생 오디오 스튜디오(REWIND), 생명 게임(Game of Life) 등 다양한 인터랙티브 웹 실험과 미니 게임을 브라우저에서 바로 즐겨보세요.',
                 heroTitle: 'Playground Projects',
                 heroSubtitle: '다양한 인터랙티브 웹 실험과 게임을 모아둔 공간입니다',
                 minesweeperTitle: '지뢰 찾기',
                 minesweeperDesc: '추리와 논리로 즐기는 클래식 퍼즐 게임. 안전한 칸을 열고 지뢰에 깃발을 꽂아보세요!',
                 reverseTitle: '역재생 스튜디오',
                 reverseDesc: 'REWIND 녹음 & 역재생 오디오 스튜디오. 목소리를 녹음하거나 오디오 파일을 올려 거꾸로 재생해 보세요!',
+                gameOfLifeTitle: '생명 게임',
+                gameOfLifeDesc: '존 콘웨이의 세포 자동자 시뮬레이터. 글라이더 건, 펄서 프리셋과 직접 그리기로 세대 변화를 관찰해 보세요!',
             },
             en: {
                 pageTitle: 'Playground — Interactive Web Lab | hyuni.dev',
-                pageDescription: 'Play interactive web experiments and mini games right in your browser, including Minesweeper and REWIND Reverse Audio Studio.',
+                pageDescription: 'Play interactive web experiments and mini games right in your browser, including Minesweeper, REWIND Reverse Audio Studio, and Conway\'s Game of Life.',
                 heroTitle: 'Playground Projects',
                 heroSubtitle: 'A collection of interactive web experiments and games',
                 minesweeperTitle: 'Minesweeper',
                 minesweeperDesc: 'The classic puzzle game of deduction and logic. Uncover safe squares and flag the mines!',
                 reverseTitle: 'Reverse',
                 reverseDesc: 'REWIND audio recording & reverse playback studio. Record your voice or upload audio files to play them backwards!',
+                gameOfLifeTitle: 'Game of Life',
+                gameOfLifeDesc: 'Interactive Conway\'s Game of Life simulator with classic presets, live drawing, speed, and wrap-around controls.',
             },
         });
     </script>
