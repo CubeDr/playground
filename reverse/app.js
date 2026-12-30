@@ -35,6 +35,8 @@ const I18N = {
     controlsAria: '속도 및 옵션 설정',
     speedLabel: '재생 속도',
     speedPresetsAria: '속도 프리셋',
+    volumeLabel: '출력 볼륨',
+    volumePresetsAria: '볼륨 프리셋',
     loopTitle: '반복 재생 (L)',
     loopBtn: '반복',
     rawMicTitle: '노이즈/에코 제거를 꺼서 노래·악기 원음을 그대로 녹음합니다',
@@ -107,6 +109,8 @@ const I18N = {
     controlsAria: 'Speed and options',
     speedLabel: 'Playback Speed',
     speedPresetsAria: 'Speed presets',
+    volumeLabel: 'Output Volume',
+    volumePresetsAria: 'Volume presets',
     loopTitle: 'Toggle loop playback (L)',
     loopBtn: 'Loop',
     rawMicTitle: 'Disable noise suppression and echo cancellation to capture raw vocals or instruments',
@@ -189,6 +193,9 @@ const els = {
   speedSlider: document.getElementById('speedSlider'),
   speedValue: document.getElementById('speedValue'),
   speedChips: Array.from(document.querySelectorAll('.chip[data-speed]')),
+  volumeSlider: document.getElementById('volumeSlider'),
+  volumeValue: document.getElementById('volumeValue'),
+  volumeChips: Array.from(document.querySelectorAll('.chip[data-volume]')),
   micSelect: document.getElementById('micSelect'),
   loopToggle: document.getElementById('loopToggle'),
   rawMicToggle: document.getElementById('rawMicToggle'),
@@ -576,7 +583,13 @@ function syncUI() {
     els.activeTakeName.textContent = getTakeDisplayName(take);
     els.currentTime.textContent = formatTime(engine.getCurrentPosition());
     els.totalTime.textContent = formatTime(take.duration);
-    els.audioSpec.textContent = `${(take.sampleRate / 1000).toFixed(1)} kHz · ${take.channels === 1 ? 'MONO' : 'STEREO'}`;
+    const baseSpec = `${(take.sampleRate / 1000).toFixed(1)} kHz · ${take.channels === 1 ? 'MONO' : 'STEREO'}`;
+    if (take.appliedGain && take.appliedGain > 1.1) {
+      const db = Math.round(20 * Math.log10(take.appliedGain));
+      els.audioSpec.textContent = `${baseSpec} · +${db}dB`;
+    } else {
+      els.audioSpec.textContent = baseSpec;
+    }
   }
 
   drawWaveform();
@@ -998,6 +1011,26 @@ function applySpeed(val) {
 els.speedSlider.addEventListener('input', (e) => applySpeed(e.target.value));
 els.speedChips.forEach((chip) => {
   chip.addEventListener('click', () => applySpeed(chip.dataset.speed));
+});
+
+// Volume / boost control
+function applyVolume(val) {
+  const num = Number(val);
+  const vol = Number.isFinite(num) ? Math.max(0, Math.min(3.0, num)) : 1.0;
+  engine.setVolume(vol);
+  if (els.volumeSlider) els.volumeSlider.value = String(vol);
+  if (els.volumeValue) els.volumeValue.textContent = `${Math.round(vol * 100)}%`;
+  els.volumeChips.forEach((chip) => {
+    const chipVal = Number(chip.dataset.volume);
+    chip.classList.toggle('active', Math.abs(chipVal - vol) < 0.01);
+  });
+}
+
+if (els.volumeSlider) {
+  els.volumeSlider.addEventListener('input', (e) => applyVolume(e.target.value));
+}
+els.volumeChips.forEach((chip) => {
+  chip.addEventListener('click', () => applyVolume(chip.dataset.volume));
 });
 
 // Toggles

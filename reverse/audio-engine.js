@@ -26,10 +26,12 @@ export class AudioEngine {
     // Playback state
     this.playbackSource = null;
     this.playbackGain = null;
+    this.playbackCompressor = null;
     this.playbackAnalyser = null;
     this.isPlaying = false;
     this.playMode = 'reverse'; // 'reverse' | 'forward'
     this.playbackRate = 1.0;
+    this.volume = 1.0;
     this.loop = false;
 
     // Accurate playhead tracking with dynamic playbackRate changes & output latency compensation
@@ -353,20 +355,78 @@ export class AudioEngine {
       }
     }
 
+    let rawPeak = 0;
+    for (let ch = 0; ch < channelCount; ch++) {
+      const data = originalBuffer.getChannelData(ch);
+      for (let i = 0; i < data.length; i++) {
+        const v = Math.abs(data[i]);
+        if (v > rawPeak) rawPeak = v;
+      }
+    }
+
+    const { appliedGain } = AudioEngine.normalizeRecordingBuffer(originalBuffer, rawPeak);
+
     const result = this.buildDecodedResult(originalBuffer);
+    result.rawPeak = rawPeak;
+    result.appliedGain = appliedGain;
     result.diagnostics = {
       micLabel,
       ctxState,
       sampleRate,
       frames: totalFrames,
       channels: channelCount,
-      rawPeak: result.rawPeak,
+      rawPeak,
+      appliedGain,
       muted,
       recorderMode,
       echoCancellation: trackSettings ? trackSettings.echoCancellation : undefined,
       trackSampleRate: trackSettings ? trackSettings.sampleRate : undefined,
     };
     return result;
+  }
+
+  static normalizeRecordingBuffer(audioBuffer, rawPeak) {
+    if (!Number.isFinite(rawPeak) || rawPeak < 0.0005) {
+      return { appliedGain: 1.0 };
+    }
+
+    const numChannels = audioBuffer.numberOfChannels;
+    const threshold = rawPeak * 0.1;
+    let sumSq = 0;
+    let activeCount = 0;
+
+    for (let ch = 0; ch < numChannels; ch++) {
+      const data = audioBuffer.getChannelData(ch);
+      for (let i = 0; i < data.length; i++) {
+        const s = data[i];
+        if (Math.abs(s) >= threshold) {
+          sumSq += s * s;
+          activeCount += 1;
+        }
+      }
+    }
+
+    const activeRms = activeCount > 0 ? Math.sqrt(sumSq / activeCount) : 0;
+    const peakGain = 0.9 / rawPeak;
+    const rmsGain = activeRms > 0.001 ? 0.18 / activeRms : peakGain;
+    const gain = Math.min(12.0, Math.max(1.0, Math.min(rmsGain, peakGain * 2.5)));
+
+    if (gain <= 1.05) {
+      return { appliedGain: 1.0 };
+    }
+
+    for (let ch = 0; ch < numChannels; ch++) {
+      const data = audioBuffer.getChannelData(ch);
+      for (let i = 0; i < data.length; i++) {
+        const scaled = data[i] * gain;
+        const abs = Math.abs(scaled);
+        data[i] = abs <= 0.85
+          ? scaled
+          : Math.sign(scaled) * (0.85 + 0.12 * Math.tanh((abs - 0.85) / 0.12));
+      }
+    }
+
+    return { appliedGain: gain };
   }
 
   buildDecodedResult(originalBuffer) {
@@ -509,19 +569,33 @@ export class AudioEngine {
     source.loop = loop;
 
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, startAt);
-    gain.gain.linearRampToValueAtTime(1.0, startAt + 0.012);
+    const targetGain = this.volume === 0 ? 0 : Math.max(0.0001, this.volume);
+    gain.gain.setValueAtTime(this.volume === 0 ? 0 : 0.0001, startAt);
+    gain.gain.linearRampToValueAtTime(targetGain, startAt + 0.012);
 
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
     analyser.smoothingTimeConstant = 0.8;
 
+    let compressor = null;
     source.connect(gain);
-    gain.connect(analyser);
+    if (typeof ctx.createDynamicsCompressor === 'function') {
+      compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-3, startAt);
+      compressor.knee.setValueAtTime(6, startAt);
+      compressor.ratio.setValueAtTime(12, startAt);
+      compressor.attack.setValueAtTime(0.003, startAt);
+      compressor.release.setValueAtTime(0.1, startAt);
+      gain.connect(compressor);
+      compressor.connect(analyser);
+    } else {
+      gain.connect(analyser);
+    }
     analyser.connect(ctx.destination);
 
     this.playbackSource = source;
     this.playbackGain = gain;
+    this.playbackCompressor = compressor;
     this.playbackAnalyser = analyser;
     this.activeBuffer = buffer;
     this.playMode = mode;
@@ -536,6 +610,7 @@ export class AudioEngine {
       if (this.playbackSource === source) {
         this.isPlaying = false;
         this.playbackSource = null;
+        this.playbackCompressor = null;
         this.segments = [];
         this.pausedPosition = 0;
         this.endTimeoutId = null;
@@ -582,8 +657,25 @@ export class AudioEngine {
     } else if (resetPosition) {
       this.pausedPosition = 0;
     }
+    if (this.playbackGain) {
+      try { this.playbackGain.disconnect(); } catch {}
+      this.playbackGain = null;
+    }
+    if (this.playbackCompressor) {
+      try { this.playbackCompressor.disconnect(); } catch {}
+      this.playbackCompressor = null;
+    }
     this.segments = [];
     this.isPlaying = false;
+  }
+
+  setVolume(vol) {
+    const num = Number(vol);
+    const clamped = Number.isFinite(num) ? Math.max(0, Math.min(3.0, num)) : 1.0;
+    this.volume = clamped;
+    if (this.isPlaying && this.playbackGain && this.ctx) {
+      this.playbackGain.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.015);
+    }
   }
 
   setPlaybackRate(newRate) {

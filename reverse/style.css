@@ -688,6 +688,45 @@
   gap: 4px;
 }
 
+.volume-block {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  flex: 1 1 220px;
+}
+
+.volume-value {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fwd);
+}
+
+.volume-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#volumeSlider {
+  flex: 1 1 90px;
+  min-width: 80px;
+  accent-color: var(--fwd);
+  cursor: pointer;
+}
+
+.volume-presets {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.volume-presets .chip.active {
+  background: var(--fwd-soft);
+  border-color: rgba(38, 224, 164, 0.5);
+  color: var(--fwd);
+}
+
 .chip {
   font-family: var(--font-mono);
   font-size: 0.72rem;
