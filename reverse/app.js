@@ -7,6 +7,7 @@ const I18N = {
     brandSub: '녹음 & 역재생 오디오 스튜디오',
     statusIdle: '대기 중',
     statusRecording: '녹음 중',
+    statusStarting: '마이크 연결 중...',
     statusReverse: '역재생 중',
     statusForward: '원본 재생 중',
     statusReady: '재생 준비 완료',
@@ -23,6 +24,7 @@ const I18N = {
     emptyHint: '녹음이 끝나면 파형을 클릭해 원하는 지점부터 바로 역재생할 수 있습니다',
     transportAria: '녹음 및 재생 컨트롤',
     recStart: '녹음 시작',
+    recStarting: '녹음 준비 중...',
     recStop: '녹음 중지',
     recConverting: '변환 중...',
     playReverse: '역재생',
@@ -77,6 +79,7 @@ const I18N = {
     brandSub: 'Record & Reverse Audio Studio',
     statusIdle: 'Idle',
     statusRecording: 'Recording',
+    statusStarting: 'Connecting mic...',
     statusReverse: 'Playing Reverse',
     statusForward: 'Playing Original',
     statusReady: 'Ready to Play',
@@ -93,6 +96,7 @@ const I18N = {
     emptyHint: 'Click anywhere on the waveform after recording to jump and reverse-play',
     transportAria: 'Recording and playback controls',
     recStart: 'Record',
+    recStarting: 'Starting...',
     recStop: 'Stop Rec',
     recConverting: 'Processing...',
     playReverse: 'Reverse',
@@ -202,6 +206,7 @@ const state = {
   takeCounter: 0,
   displayMode: 'reverse', // 'reverse' | 'forward'
   rawMic: true,
+  isStartingRec: false,
   isConverting: false,
   liveHistory: [],
   lastLivePushAt: 0,
@@ -483,24 +488,31 @@ function syncUI() {
   const take = getActiveTake();
   const hasTake = Boolean(take);
   const rec = engine.isRecording;
+  const starting = state.isStartingRec;
+  const busyRec = rec || starting;
   const playing = engine.isPlaying;
 
-  els.waveformEmpty.hidden = rec || hasTake;
-  els.waveformWrap.classList.toggle('interactive', !rec && hasTake);
+  els.waveformEmpty.hidden = busyRec || hasTake;
+  els.waveformWrap.classList.toggle('interactive', !busyRec && hasTake);
 
   els.recordBtn.classList.toggle('recording', rec);
+  els.recordBtn.classList.toggle('starting', starting);
+  els.recordBtn.disabled = starting || state.isConverting;
   els.recordBtn.setAttribute('aria-pressed', String(rec));
+  els.recordBtn.setAttribute('aria-busy', String(starting || state.isConverting));
   els.recordBtnText.textContent = state.isConverting
     ? t('recConverting')
-    : rec
-      ? t('recStop')
-      : t('recStart');
+    : starting
+      ? t('recStarting')
+      : rec
+        ? t('recStop')
+        : t('recStart');
 
-  els.reverseBtn.disabled = rec || !hasTake;
-  els.forwardBtn.disabled = rec || !hasTake;
-  els.stopBtn.disabled = rec || !hasTake;
-  els.downloadRevBtn.disabled = rec || !hasTake;
-  els.downloadOrigBtn.disabled = rec || !hasTake;
+  els.reverseBtn.disabled = busyRec || !hasTake;
+  els.forwardBtn.disabled = busyRec || !hasTake;
+  els.stopBtn.disabled = busyRec || !hasTake;
+  els.downloadRevBtn.disabled = busyRec || !hasTake;
+  els.downloadOrigBtn.disabled = busyRec || !hasTake;
 
   const playingRev = playing && engine.playMode === 'reverse';
   const playingFwd = playing && engine.playMode === 'forward';
@@ -524,6 +536,12 @@ function syncUI() {
     const micInfo = engine.getActiveMicInfo();
     els.activeTakeName.textContent = micInfo.label || t('recordingTakeName');
     els.audioSpec.textContent = state.rawMic ? 'RAW MIC' : 'VOICE MIC';
+  } else if (starting) {
+    els.statusPill.dataset.state = 'recording';
+    els.statusText.textContent = t('statusStarting');
+    els.modeBadge.dataset.mode = 'recording';
+    els.modeBadge.textContent = '● REC';
+    els.reelGroup.dataset.spin = 'idle';
   } else if (playingRev) {
     els.statusPill.dataset.state = 'reverse';
     els.statusText.textContent = t('statusReverse');
@@ -753,11 +771,14 @@ if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener ===
 
 // Record button handler
 async function toggleRecording() {
+  if (state.isStartingRec || state.isConverting) return;
   hideAlert();
   if (!engine.isRecording) {
+    state.isStartingRec = true;
+    state.liveHistory = [];
+    state.lastLivePushAt = 0;
+    syncUI();
     try {
-      state.liveHistory = [];
-      state.lastLivePushAt = 0;
       const selectedDeviceId = els.micSelect ? els.micSelect.value : '';
       await engine.startRecording({ rawAudio: state.rawMic, deviceId: selectedDeviceId });
       refreshMicDevices();
@@ -765,9 +786,11 @@ async function toggleRecording() {
       if (micInfo.muted) {
         showAlertKey('errMicMuted');
       }
+      state.isStartingRec = false;
       syncUI();
       startRenderLoop();
     } catch (err) {
+      state.isStartingRec = false;
       if (err.code === 'MIC_UNSUPPORTED') {
         showAlertKey('errMicUnsupported');
       } else if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
