@@ -102,17 +102,20 @@
 
     header.innerHTML = `
       <div class="pg-header-inner">
-        <a href="${homeHref}" class="pg-brand">
-          <span class="pg-brand-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1.5" />
-              <rect x="14" y="3" width="7" height="7" rx="1.5" />
-              <rect x="3" y="14" width="7" height="7" rx="1.5" />
-              <rect x="14" y="14" width="7" height="7" rx="1.5" />
-            </svg>
-          </span>
-          <span class="pg-brand-name">Playground</span>
-        </a>
+        <div class="pg-header-left">
+          <a href="${homeHref}" class="pg-brand">
+            <span class="pg-brand-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+            </span>
+            <span class="pg-brand-name">Playground</span>
+          </a>
+          <a href="https://hyuni.dev" class="pg-domain-link" target="_blank" rel="noopener noreferrer">hyuni.dev</a>
+        </div>
 
         <div class="pg-header-right">
           <div class="pg-lang-switch" role="group" aria-label="${t('langSwitchAriaLabel')}">
