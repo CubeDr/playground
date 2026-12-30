@@ -692,6 +692,52 @@
   color: #ffb8a7;
 }
 
+.mic-block {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 220px;
+  flex: 0 1 auto;
+}
+
+.mic-select-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.mic-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  max-width: 220px;
+  padding: 8px 12px 8px 32px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.mic-select:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.mic-select:focus-visible {
+  outline: 2px solid var(--pg-accent);
+  outline-offset: 2px;
+}
+
 .toggles-block {
   gap: 8px;
 }
@@ -1039,5 +1085,11 @@
 
   .take-actions {
     justify-content: flex-end;
+  }
+
+  .mic-block,
+  .mic-select {
+    max-width: 100%;
+    width: 100%;
   }
 }

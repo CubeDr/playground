@@ -187,6 +187,17 @@
           </div>
         </div>
 
+        <div class="control-block mic-block">
+          <svg class="mic-select-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" y1="19" x2="12" y2="23" />
+          </svg>
+          <select id="micSelect" class="mic-select" data-i18n-aria-label="micSelectAria" aria-label="마이크 입력 장치 선택">
+            <option value="" data-i18n="micDefault">기본 마이크</option>
+          </select>
+        </div>
+
         <div class="control-block toggles-block">
           <button type="button" class="toggle-pill" id="loopToggle" aria-pressed="false" data-i18n-title="loopTitle" title="반복 재생 (L)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

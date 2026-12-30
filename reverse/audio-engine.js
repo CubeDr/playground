@@ -19,6 +19,9 @@ export class AudioEngine {
     this.pcmTotalFrames = 0;
     this.workletLoadedCtx = null;
     this.isWorkletRecorder = false;
+    this.ctxStateHandler = null;
+    this.activeMicLabel = '';
+    this.activeMicTrack = null;
 
     // Playback state
     this.playbackSource = null;
@@ -43,17 +46,44 @@ export class AudioEngine {
   }
 
   ensureContext() {
-    if (!this.ctx) {
+    if (!this.ctx || this.ctx.state === 'closed') {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AudioCtx();
+      this.workletLoadedCtx = null;
     }
-    if (this.ctx.state === 'suspended') {
-      return this.ctx.resume().then(() => this.ctx);
+    if (this.ctx.state !== 'running') {
+      return this.ctx.resume().catch(() => {}).then(() => this.ctx);
     }
     return Promise.resolve(this.ctx);
   }
 
+  static async listInputDevices() {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== 'function') {
+      return [];
+    }
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      return devices
+        .filter((d) => d.kind === 'audioinput')
+        .map((d) => ({ deviceId: d.deviceId || '', label: d.label || '' }));
+    } catch {
+      return [];
+    }
+  }
+
+  getActiveMicInfo() {
+    return {
+      label: this.activeMicLabel || '',
+      muted: Boolean(this.activeMicTrack && this.activeMicTrack.muted),
+      readyState: this.activeMicTrack ? this.activeMicTrack.readyState : '',
+    };
+  }
+
   cleanupRecordingResources() {
+    if (this.ctx && this.ctxStateHandler) {
+      this.ctx.removeEventListener('statechange', this.ctxStateHandler);
+      this.ctxStateHandler = null;
+    }
     if (this.recorderNode) {
       if (this.recorderNode.port) {
         this.recorderNode.port.onmessage = null;
@@ -68,15 +98,20 @@ export class AudioEngine {
       try { this.silentGain.disconnect(); } catch {}
       this.silentGain = null;
     }
+    if (this.micAnalyser) {
+      try { this.micAnalyser.disconnect(); } catch {}
+      this.micAnalyser = null;
+    }
     if (this.micSource) {
       try { this.micSource.disconnect(); } catch {}
       this.micSource = null;
     }
-    this.micAnalyser = null;
     if (this.mediaStream) {
       this.mediaStream.getTracks().forEach((t) => t.stop());
       this.mediaStream = null;
     }
+    this.activeMicTrack = null;
+    this.activeMicLabel = '';
     this.isWorkletRecorder = false;
     this.isRecording = false;
   }
@@ -92,7 +127,7 @@ export class AudioEngine {
     this.pcmTotalFrames += channels[0].length;
   }
 
-  async startRecording({ rawAudio = false } = {}) {
+  async startRecording({ rawAudio = false, deviceId = '' } = {}) {
     if (this.isRecording) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       const err = new Error('이 브라우저에서는 마이크 녹음을 지원하지 않습니다. HTTPS 또는 localhost 환경에서 실행해 주세요.');
@@ -101,36 +136,71 @@ export class AudioEngine {
     }
 
     this.stopPlayback(false);
+
+    if ('audioSession' in navigator) {
+      try { navigator.audioSession.type = 'play-and-record'; } catch {}
+    }
+
     await this.ensureContext();
 
-    const constraints = {
-      audio: rawAudio
-        ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-        : { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-    };
+    const audioConstraints = rawAudio
+      ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      : { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    if (deviceId) {
+      audioConstraints.deviceId = { ideal: deviceId };
+    }
 
     try {
-      this.mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
-
-      if (this.ctx.state === 'suspended') {
-        await this.ctx.resume();
+      try {
+        this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+      } catch (constraintErr) {
+        if (constraintErr && (constraintErr.name === 'OverconstrainedError' || constraintErr.name === 'NotFoundError')) {
+          this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } else {
+          throw constraintErr;
+        }
       }
 
-      // Connect mic to analyser for real-time visualization (not connected to destination to prevent feedback)
+      const audioTrack = this.mediaStream.getAudioTracks()[0] || null;
+      this.activeMicTrack = audioTrack;
+      this.activeMicLabel = audioTrack ? (audioTrack.label || '') : '';
+
+      await this.ensureContext();
+      if (this.ctx.state !== 'running') {
+        try { await this.ctx.resume(); } catch {}
+      }
+      if (this.ctx.state !== 'running') {
+        const oldCtx = this.ctx;
+        try { await oldCtx.close(); } catch {}
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+        this.workletLoadedCtx = null;
+        try { await this.ctx.resume(); } catch {}
+      }
+
+      this.ctxStateHandler = () => {
+        if (this.isRecording && this.ctx && this.ctx.state !== 'running') {
+          this.ctx.resume().catch(() => {});
+        }
+      };
+      this.ctx.addEventListener('statechange', this.ctxStateHandler);
+
       this.micSource = this.ctx.createMediaStreamSource(this.mediaStream);
       this.micAnalyser = this.ctx.createAnalyser();
       this.micAnalyser.fftSize = 2048;
       this.micAnalyser.smoothingTimeConstant = 0.78;
-      this.micSource.connect(this.micAnalyser);
 
       this.pcmChunks = [];
       this.pcmChannelCount = 0;
       this.pcmTotalFrames = 0;
 
-      // Silent sink so the recorder node runs continuously without audible feedback
+      // Silent sink so the entire mic chain (source -> analyser -> recorder -> silentGain -> destination)
+      // is continuously pulled on WebKit/Safari as well as Chromium
       this.silentGain = this.ctx.createGain();
       this.silentGain.gain.value = 0;
       this.silentGain.connect(this.ctx.destination);
+
+      this.micSource.connect(this.micAnalyser);
 
       let useWorklet = false;
       if (this.ctx.audioWorklet && typeof AudioWorkletNode !== 'undefined') {
@@ -150,7 +220,7 @@ export class AudioEngine {
               this.appendPcmChunk(data.channels);
             }
           };
-          this.micSource.connect(node);
+          this.micAnalyser.connect(node);
           node.connect(this.silentGain);
           this.recorderNode = node;
           this.isWorkletRecorder = true;
@@ -167,7 +237,7 @@ export class AudioEngine {
           const samples = event.inputBuffer.getChannelData(0).slice();
           this.appendPcmChunk([samples]);
         };
-        this.micSource.connect(processor);
+        this.micAnalyser.connect(processor);
         processor.connect(this.silentGain);
         this.recorderNode = processor;
         this.isWorkletRecorder = false;
@@ -248,6 +318,15 @@ export class AudioEngine {
   }
 
   buildDecodedResult(originalBuffer) {
+    let rawPeak = 0;
+    for (let ch = 0; ch < originalBuffer.numberOfChannels; ch++) {
+      const data = originalBuffer.getChannelData(ch);
+      for (let i = 0; i < data.length; i++) {
+        const v = Math.abs(data[i]);
+        if (v > rawPeak) rawPeak = v;
+      }
+    }
+
     const reversedBuffer = this.createReversedBuffer(originalBuffer);
     const peaksForward = AudioEngine.extractPeaks(originalBuffer, 512);
     const peaksReverse = [...peaksForward].reverse();
@@ -260,6 +339,7 @@ export class AudioEngine {
       duration: originalBuffer.duration,
       sampleRate: originalBuffer.sampleRate,
       channels: originalBuffer.numberOfChannels,
+      rawPeak,
     };
   }
 
@@ -514,7 +594,7 @@ export class AudioEngine {
       sumSq += data[i] * data[i];
     }
     const rms = Math.sqrt(sumSq / data.length);
-    return Math.min(1, rms * 3.2);
+    return Math.min(1, rms * 5.5);
   }
 
   /**

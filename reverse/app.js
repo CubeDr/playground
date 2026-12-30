@@ -66,6 +66,11 @@ const I18N = {
     errRecordProcess: '녹음 데이터를 처리하는 중 오류가 발생했습니다.',
     errFileDuringRec: '녹음 중에는 파일을 불러올 수 없습니다. 먼저 녹음을 중지해 주세요.',
     errFileDecode: '오디오 파일을 해석할 수 없습니다. MP3, WAV, M4A, OGG 등 브라우저가 지원하는 오디오 파일인지 확인해 주세요.',
+    micSelectAria: '마이크 입력 장치 선택',
+    micDefault: '기본 마이크',
+    micUnnamed: '마이크 #{num}',
+    errSilentRecording: '녹음은 완료되었지만 마이크 입력 소리가 감지되지 않았습니다. 다른 마이크를 선택하거나 기기 마이크 음소거·권한 설정을 확인해 주세요.',
+    errMicMuted: '현재 선택된 마이크가 시스템에서 음소거(muted) 상태입니다. 다른 마이크를 선택하거나 음소거를 해제해 주세요.',
   },
   en: {
     pageTitle: 'REWIND — Record & Reverse Studio',
@@ -131,6 +136,11 @@ const I18N = {
     errRecordProcess: 'An error occurred while processing the recording.',
     errFileDuringRec: 'Cannot load a file while recording. Please stop recording first.',
     errFileDecode: 'Could not decode this audio file. Please verify it is a supported format (MP3, WAV, M4A, OGG, etc.).',
+    micSelectAria: 'Select microphone input',
+    micDefault: 'Default Microphone',
+    micUnnamed: 'Microphone #{num}',
+    errSilentRecording: 'Recording finished, but no microphone audio was detected. Try selecting another microphone or check your device mic/mute settings.',
+    errMicMuted: 'The selected microphone is muted by the system. Please unmute it or pick another microphone.',
   },
 };
 
@@ -175,6 +185,7 @@ const els = {
   speedSlider: document.getElementById('speedSlider'),
   speedValue: document.getElementById('speedValue'),
   speedChips: Array.from(document.querySelectorAll('.chip[data-speed]')),
+  micSelect: document.getElementById('micSelect'),
   loopToggle: document.getElementById('loopToggle'),
   rawMicToggle: document.getElementById('rawMicToggle'),
   downloadRevBtn: document.getElementById('downloadRevBtn'),
@@ -510,7 +521,8 @@ function syncUI() {
     els.modeBadge.dataset.mode = 'recording';
     els.modeBadge.textContent = '● REC';
     els.reelGroup.dataset.spin = 'recording';
-    els.activeTakeName.textContent = t('recordingTakeName');
+    const micInfo = engine.getActiveMicInfo();
+    els.activeTakeName.textContent = micInfo.label || t('recordingTakeName');
     els.audioSpec.textContent = state.rawMic ? 'RAW MIC' : 'VOICE MIC';
   } else if (playingRev) {
     els.statusPill.dataset.state = 'reverse';
@@ -708,6 +720,37 @@ engine.onPlaybackEnd = () => {
   syncUI();
 };
 
+async function refreshMicDevices() {
+  if (!els.micSelect) return;
+  const currentValue = els.micSelect.value;
+  const devices = await AudioEngine.listInputDevices();
+
+  els.micSelect.innerHTML = '';
+  const defaultOpt = document.createElement('option');
+  defaultOpt.value = '';
+  defaultOpt.textContent = t('micDefault');
+  els.micSelect.appendChild(defaultOpt);
+
+  devices.forEach((dev, idx) => {
+    const opt = document.createElement('option');
+    opt.value = dev.deviceId;
+    opt.textContent = dev.label || t('micUnnamed', { num: idx + 1 });
+    els.micSelect.appendChild(opt);
+  });
+
+  if (currentValue && Array.from(els.micSelect.options).some((o) => o.value === currentValue)) {
+    els.micSelect.value = currentValue;
+  } else {
+    els.micSelect.value = '';
+  }
+}
+
+if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === 'function') {
+  navigator.mediaDevices.addEventListener('devicechange', () => {
+    refreshMicDevices();
+  });
+}
+
 // Record button handler
 async function toggleRecording() {
   hideAlert();
@@ -715,7 +758,13 @@ async function toggleRecording() {
     try {
       state.liveHistory = [];
       state.lastLivePushAt = 0;
-      await engine.startRecording({ rawAudio: state.rawMic });
+      const selectedDeviceId = els.micSelect ? els.micSelect.value : '';
+      await engine.startRecording({ rawAudio: state.rawMic, deviceId: selectedDeviceId });
+      refreshMicDevices();
+      const micInfo = engine.getActiveMicInfo();
+      if (micInfo.muted) {
+        showAlertKey('errMicMuted');
+      }
       syncUI();
       startRenderLoop();
     } catch (err) {
@@ -740,6 +789,9 @@ async function toggleRecording() {
       const decoded = await engine.stopRecording();
       if (decoded) {
         addTake(decoded);
+        if (typeof decoded.rawPeak === 'number' && decoded.rawPeak < 0.0005) {
+          showAlertKey('errSilentRecording');
+        }
       }
     } catch (err) {
       if (err.code === 'EMPTY_RECORDING') {
@@ -921,6 +973,7 @@ window.addEventListener('keydown', (e) => {
 
 // Language change listener
 window.addEventListener('playground:langchange', () => {
+  refreshMicDevices();
   syncUI();
   renderTakesList();
   refreshAlert();
@@ -930,3 +983,4 @@ window.addEventListener('playground:langchange', () => {
 resizeCanvas();
 syncUI();
 renderTakesList();
+refreshMicDevices();
