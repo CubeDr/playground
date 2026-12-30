@@ -24,11 +24,15 @@ export class AudioEngine {
     this.playbackRate = 1.0;
     this.loop = false;
 
-    // Accurate playhead tracking with dynamic playbackRate changes
+    // Accurate playhead tracking with dynamic playbackRate changes & output latency compensation
     this.activeBuffer = null;
     this.playOffset = 0;       // position in buffer (seconds) when current segment started
     this.playContextTime = 0;  // AudioContext.currentTime when current segment started
     this.pausedPosition = 0;   // saved position when stopped/paused
+    this.segments = [];        // [{ startCtxTime, startOffset, rate }]
+    this.playRequestId = 0;
+    this.endTimeoutId = null;
+    this.levelScratchBuf = null;
 
     this.onPlaybackEnd = null;
   }
@@ -160,7 +164,7 @@ export class AudioEngine {
     const arrayBuffer = await blob.arrayBuffer();
     const originalBuffer = await ctx.decodeAudioData(arrayBuffer.slice(0));
     const reversedBuffer = this.createReversedBuffer(originalBuffer);
-    const peaksForward = AudioEngine.extractPeaks(originalBuffer, 260);
+    const peaksForward = AudioEngine.extractPeaks(originalBuffer, 512);
     const peaksReverse = [...peaksForward].reverse();
 
     return {
@@ -189,10 +193,9 @@ export class AudioEngine {
     return reversed;
   }
 
-  static extractPeaks(audioBuffer, barCount = 240) {
+  static extractPeaks(audioBuffer, barCount = 512) {
     const length = audioBuffer.length;
     const channels = audioBuffer.numberOfChannels;
-    const blockSize = Math.max(1, Math.floor(length / barCount));
     const peaks = new Float32Array(barCount);
 
     const channelData = [];
@@ -202,8 +205,8 @@ export class AudioEngine {
 
     let maxPeak = 0.001;
     for (let i = 0; i < barCount; i++) {
-      const start = i * blockSize;
-      const end = Math.min(length, start + blockSize);
+      const start = Math.floor((i * length) / barCount);
+      const end = Math.min(length, Math.max(start + 1, Math.floor(((i + 1) * length) / barCount)));
       let peak = 0;
       const step = Math.max(1, Math.floor((end - start) / 64));
       for (let j = start; j < end; j += step) {
@@ -227,12 +230,54 @@ export class AudioEngine {
     return Array.from(peaks);
   }
 
+  getAudibleContextTime() {
+    if (!this.ctx) return 0;
+    const ctx = this.ctx;
+    if (typeof ctx.getOutputTimestamp === 'function') {
+      const ts = ctx.getOutputTimestamp();
+      if (ts && ts.contextTime > 0 && ts.performanceTime > 0) {
+        const dt = Math.max(0, Math.min(0.1, (performance.now() - ts.performanceTime) / 1000));
+        return ts.contextTime + dt;
+      }
+    }
+    const latency = (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
+    return Math.max(0, ctx.currentTime - latency);
+  }
+
+  getPositionAtContextTime(ctxTime) {
+    if (!this.activeBuffer) return 0;
+    const duration = this.activeBuffer.duration;
+    if (!this.segments || this.segments.length === 0) {
+      return Math.min(this.pausedPosition, duration);
+    }
+    if (ctxTime <= this.segments[0].startCtxTime) {
+      return Math.max(0, Math.min(this.segments[0].startOffset, duration));
+    }
+    let seg = this.segments[0];
+    for (let i = this.segments.length - 1; i >= 0; i--) {
+      if (this.segments[i].startCtxTime <= ctxTime) {
+        seg = this.segments[i];
+        break;
+      }
+    }
+    const elapsed = (ctxTime - seg.startCtxTime) * seg.rate;
+    const pos = seg.startOffset + elapsed;
+    if (this.loop && duration > 0) {
+      return ((pos % duration) + duration) % duration;
+    }
+    return Math.max(0, Math.min(pos, duration));
+  }
+
   async play(buffer, { mode = 'reverse', offset = 0, rate = this.playbackRate, loop = this.loop } = {}) {
     if (!buffer) return;
+    const reqId = ++this.playRequestId;
     const ctx = await this.ensureContext();
-    this.stopPlayback(false);
+    if (reqId !== this.playRequestId) return;
+
+    this.stopPlayback(false, { invalidatePending: false });
 
     const safeOffset = Math.max(0, Math.min(offset, Math.max(0, buffer.duration - 0.01)));
+    const startAt = ctx.currentTime + 0.01;
 
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -240,8 +285,8 @@ export class AudioEngine {
     source.loop = loop;
 
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(1.0, ctx.currentTime + 0.012);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.linearRampToValueAtTime(1.0, startAt + 0.012);
 
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
@@ -259,24 +304,44 @@ export class AudioEngine {
     this.playbackRate = rate;
     this.loop = loop;
     this.playOffset = safeOffset;
-    this.playContextTime = ctx.currentTime;
+    this.playContextTime = startAt;
+    this.segments = [{ startCtxTime: startAt, startOffset: safeOffset, rate }];
     this.isPlaying = true;
 
-    source.onended = () => {
+    const finishPlayback = () => {
       if (this.playbackSource === source) {
         this.isPlaying = false;
         this.playbackSource = null;
+        this.segments = [];
         this.pausedPosition = 0;
+        this.endTimeoutId = null;
         if (typeof this.onPlaybackEnd === 'function') {
           this.onPlaybackEnd();
         }
       }
     };
 
-    source.start(0, safeOffset);
+    source.onended = () => {
+      if (this.playbackSource !== source) return;
+      const remainingMs = Math.max(0, Math.min(500, (ctx.currentTime - this.getAudibleContextTime()) * 1000));
+      if (remainingMs > 8) {
+        this.endTimeoutId = setTimeout(finishPlayback, remainingMs);
+      } else {
+        finishPlayback();
+      }
+    };
+
+    source.start(startAt, safeOffset);
   }
 
-  stopPlayback(resetPosition = true) {
+  stopPlayback(resetPosition = true, { invalidatePending = true } = {}) {
+    if (invalidatePending) {
+      this.playRequestId += 1;
+    }
+    if (this.endTimeoutId !== null) {
+      clearTimeout(this.endTimeoutId);
+      this.endTimeoutId = null;
+    }
     if (this.playbackSource) {
       if (!resetPosition) {
         this.pausedPosition = this.getCurrentPosition();
@@ -293,17 +358,22 @@ export class AudioEngine {
     } else if (resetPosition) {
       this.pausedPosition = 0;
     }
+    this.segments = [];
     this.isPlaying = false;
   }
 
   setPlaybackRate(newRate) {
     const clamped = Math.max(0.5, Math.min(2.0, Number(newRate) || 1.0));
     if (this.isPlaying && this.playbackSource && this.ctx) {
-      // Snapshot current position before changing rate so progress tracking stays exact
-      const currentPos = this.getCurrentPosition();
-      this.playOffset = currentPos;
-      this.playContextTime = this.ctx.currentTime;
-      this.playbackSource.playbackRate.setValueAtTime(clamped, this.ctx.currentTime);
+      const now = this.ctx.currentTime;
+      const offsetAtNow = this.getPositionAtContextTime(now);
+      this.segments.push({ startCtxTime: now, startOffset: offsetAtNow, rate: clamped });
+      while (this.segments.length > 1 && this.segments[1].startCtxTime < now - 2.0) {
+        this.segments.shift();
+      }
+      this.playOffset = offsetAtNow;
+      this.playContextTime = now;
+      this.playbackSource.playbackRate.setValueAtTime(clamped, now);
     }
     this.playbackRate = clamped;
   }
@@ -321,12 +391,7 @@ export class AudioEngine {
     if (!this.isPlaying || !this.ctx) {
       return Math.min(this.pausedPosition, duration);
     }
-    const elapsed = (this.ctx.currentTime - this.playContextTime) * this.playbackRate;
-    const pos = this.playOffset + elapsed;
-    if (this.loop && duration > 0) {
-      return ((pos % duration) + duration) % duration;
-    }
-    return Math.min(pos, duration);
+    return this.getPositionAtContextTime(this.getAudibleContextTime());
   }
 
   getRecordingElapsed() {
@@ -347,7 +412,10 @@ export class AudioEngine {
   getLiveLevel() {
     const analyser = this.isRecording ? this.micAnalyser : (this.isPlaying ? this.playbackAnalyser : null);
     if (!analyser) return 0;
-    const data = new Float32Array(analyser.fftSize);
+    if (!this.levelScratchBuf || this.levelScratchBuf.length !== analyser.fftSize) {
+      this.levelScratchBuf = new Float32Array(analyser.fftSize);
+    }
+    const data = this.levelScratchBuf;
     analyser.getFloatTimeDomainData(data);
     let sumSq = 0;
     for (let i = 0; i < data.length; i++) {

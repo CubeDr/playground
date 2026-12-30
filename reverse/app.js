@@ -193,6 +193,7 @@ const state = {
   rawMic: false,
   isConverting: false,
   liveHistory: [],
+  lastLivePushAt: 0,
   timeDomainBuf: null,
   rafId: null,
   canvasWidth: 600,
@@ -306,10 +307,14 @@ function updateLiveMetrics() {
     const level = engine.getLiveLevel();
     els.meterFill.style.width = `${Math.round(level * 100)}%`;
 
-    state.liveHistory.push(level);
-    const maxBars = Math.max(60, Math.floor(state.canvasWidth / 5));
-    if (state.liveHistory.length > maxBars) {
-      state.liveHistory.shift();
+    const now = performance.now();
+    if (now - state.lastLivePushAt >= 33) {
+      state.lastLivePushAt = now;
+      state.liveHistory.push(level);
+      const maxBars = Math.max(60, Math.floor(state.canvasWidth / 5));
+      if (state.liveHistory.length > maxBars) {
+        state.liveHistory.shift();
+      }
     }
   } else if (engine.isPlaying) {
     const take = getActiveTake();
@@ -321,6 +326,22 @@ function updateLiveMetrics() {
     const level = engine.getLiveLevel();
     els.meterFill.style.width = `${Math.round(level * 100)}%`;
   }
+}
+
+function resamplePeaks(peaks, targetCount) {
+  const len = peaks.length;
+  if (len <= targetCount) return peaks;
+  const out = new Array(targetCount);
+  for (let i = 0; i < targetCount; i++) {
+    const start = Math.floor((i * len) / targetCount);
+    const end = Math.min(len, Math.max(start + 1, Math.floor(((i + 1) * len) / targetCount)));
+    let maxVal = 0;
+    for (let j = start; j < end; j++) {
+      if (peaks[j] > maxVal) maxVal = peaks[j];
+    }
+    out[i] = maxVal;
+  }
+  return out;
 }
 
 function drawWaveform() {
@@ -348,12 +369,17 @@ function drawWaveform() {
 
   const isRev = state.displayMode === 'reverse';
   const peaks = isRev ? take.peaksReverse : take.peaksForward;
-  const progress = take.duration > 0 ? engine.getCurrentPosition() / take.duration : 0;
+  const progress = take.duration > 0 ? Math.max(0, Math.min(1, engine.getCurrentPosition() / take.duration)) : 0;
 
-  const barCount = peaks.length;
-  const gap = 1.5;
-  const barWidth = Math.max(1.5, (w - gap * (barCount - 1)) / barCount);
+  const gap = w < 460 ? 1.2 : 1.5;
+  const minBarWidth = 2;
+  const maxBarsForWidth = Math.max(32, Math.floor((w + gap) / (minBarWidth + gap)));
+  const renderPeaks = resamplePeaks(peaks, Math.min(peaks.length, maxBarsForWidth));
+
+  const barCount = renderPeaks.length;
+  const barWidth = (w - gap * (barCount - 1)) / barCount;
   const maxAmp = h * 0.41;
+  const playX = Math.max(0, Math.min(w, progress * w));
 
   const activeColor = isRev ? '#ff5e3a' : '#26e0a4';
   const activeColorLight = isRev ? '#ff9478' : '#7ef7ce';
@@ -366,9 +392,9 @@ function drawWaveform() {
 
   for (let i = 0; i < barCount; i++) {
     const x = i * (barWidth + gap);
-    const ratio = i / barCount;
-    const amp = Math.max(2, peaks[i] * maxAmp);
-    ctx2d.fillStyle = ratio <= progress ? grad : idleColor;
+    const amp = Math.max(2, renderPeaks[i] * maxAmp);
+    const isPlayed = progress > 0 && (x + barWidth * 0.5) <= playX;
+    ctx2d.fillStyle = isPlayed ? grad : idleColor;
 
     const y = midY - amp;
     const barH = amp * 2;
@@ -378,7 +404,6 @@ function drawWaveform() {
   }
 
   // Playhead line
-  const playX = Math.max(0, Math.min(w, progress * w));
   ctx2d.save();
   ctx2d.strokeStyle = '#ffffff';
   ctx2d.lineWidth = 2;
@@ -689,6 +714,7 @@ async function toggleRecording() {
   if (!engine.isRecording) {
     try {
       state.liveHistory = [];
+      state.lastLivePushAt = 0;
       await engine.startRecording({ rawAudio: state.rawMic });
       syncUI();
       startRenderLoop();
