@@ -71,6 +71,27 @@
             "item": "https://playground.hyuni.dev/reverse/"
           }
         ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "녹음한 음성이나 오디오 파일이 서버에 저장되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "아니요. 모든 녹음, 역재생 변환, 파형 분석, WAV 인코딩은 Web Audio API와 AudioWorklet으로 사용자의 브라우저 안에서만 처리되며 외부 서버로 전혀 전송되지 않습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "녹음 소리가 너무 작거나 마이크가 안 잡힐 때는 어떻게 하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "하단 마이크 드롭다운에서 실제 사용 중인 마이크(예: 기본값 - ...)를 직접 선택해 보세요. 작은 녹음은 자동으로 볼륨을 증폭하며, 출력 볼륨 슬라이더로 최대 300%까지 더 키울 수 있습니다."
+            }
+          }
+        ]
       }
     ]
   }
@@ -345,7 +366,42 @@
       </ul>
     </section>
 
-    <footer class="footer">
+    <section class="pg-guide" data-i18n-aria-label="guideAria" aria-label="이용 가이드 및 자주 묻는 질문">
+      <h2 class="pg-guide-title" data-i18n="guideTitle">거꾸로 말하기 가이드 &amp; 자주 묻는 질문</h2>
+      <div class="pg-guide-grid">
+        <div class="pg-guide-card">
+          <h3 data-i18n="guideChallengeTitle">거꾸로 말하기 챌린지</h3>
+          <ol>
+            <li data-i18n="guideChallenge1">원하는 문장을 짧고 또렷하게 녹음합니다.</li>
+            <li data-i18n="guideChallenge2">역재생으로 들으면서 발음을 따라 연습합니다.</li>
+            <li data-i18n="guideChallenge3">들리는 대로 다시 녹음해 새 테이크를 만듭니다.</li>
+            <li data-i18n="guideChallenge4">새 테이크를 역재생해 원래 문장처럼 들리는지 확인하세요!</li>
+          </ol>
+        </div>
+        <div class="pg-guide-card">
+          <h3 data-i18n="guideFeaturesTitle">주요 기능</h3>
+          <ul>
+            <li data-i18n="guideFeature1">AudioWorklet 기반 무손실 PCM 직접 녹음 (Safari/Chrome 호환)</li>
+            <li data-i18n="guideFeature2">MP3, WAV, M4A, OGG 등 오디오 파일 드래그 앤 드롭 역재생</li>
+            <li data-i18n="guideFeature3">0.5x~2.0x 배속 재생 및 작은 녹음 자동 볼륨 증폭 · 300% 출력 부스트</li>
+            <li data-i18n="guideFeature4">원본 및 역재생 16-bit PCM WAV 파일 즉시 다운로드</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pg-faq-list">
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq1Q">녹음한 음성이나 오디오 파일이 서버에 저장되나요?</h4>
+          <p data-i18n="faq1A">아니요. 모든 녹음, 역재생 변환, 파형 분석, WAV 인코딩은 Web Audio API와 AudioWorklet으로 사용자의 브라우저 안에서만 처리되며 외부 서버로 전혀 전송되지 않습니다.</p>
+        </article>
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq2Q">녹음 소리가 너무 작거나 마이크가 안 잡힐 때는 어떻게 하나요?</h4>
+          <p data-i18n="faq2A">하단 마이크 드롭다운에서 실제 사용 중인 마이크(예: 기본값 - ...)를 직접 선택해 보세요. 작은 녹음은 자동으로 볼륨을 증폭하며, 출력 볼륨 슬라이더로 최대 300%까지 더 키울 수 있습니다.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="footer">
       <div class="shortcuts">
         <span data-i18n-html="shortcutRec"><kbd>R</kbd> 녹음/중지</span>
         <span data-i18n-html="shortcutSpace"><kbd>Space</kbd> 역재생/정지</span>
@@ -353,7 +409,7 @@
         <span data-i18n-html="shortcutLoop"><kbd>L</kbd> 반복 토글</span>
       </div>
       <span class="privacy-note" data-i18n="privacyNote">모든 오디오는 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.</span>
-    </footer>
+    </div>
   </div>
 
   <script type="module" src="app.js"></script>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — 페이지를 찾을 수 없습니다 | Playground</title>
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/shared/icon-512.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/shared/playground.css" />
+  <style>
+    .nf-shell {
+      flex: 1;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 64px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nf-card {
+      width: 100%;
+      padding: 48px 32px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nf-code {
+      margin: 0;
+      font-family: var(--pg-font-display);
+      font-size: 5rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      background: var(--pg-primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nf-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--pg-text);
+    }
+
+    .nf-desc {
+      margin: 0;
+      max-width: 460px;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--pg-text-muted);
+    }
+
+    .nf-actions {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .nf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nf-btn:active {
+      transform: translateY(1px);
+    }
+
+    .nf-btn-primary {
+      background: var(--pg-primary-gradient);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35);
+    }
+
+    .nf-btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .nf-btn-secondary {
+      background: var(--pg-surface);
+      border: 1px solid var(--pg-border-strong);
+      color: var(--pg-text);
+    }
+
+    .nf-btn-secondary:hover {
+      background: var(--pg-surface-hover);
+    }
+  </style>
+</head>
+<body>
+  <div id="pg-header" data-project="404" data-root="/"></div>
+  <script src="/shared/playground.js"></script>
+
+  <main class="nf-shell">
+    <section class="nf-card pg-surface-card">
+      <p class="nf-code">404</p>
+      <h1 class="nf-title" data-i18n="title">페이지를 찾을 수 없습니다</h1>
+      <p class="nf-desc" data-i18n="desc">주소가 잘못되었거나 이동된 페이지입니다. 아래 버튼으로 Playground 홈이나 다른 앱으로 이동해 보세요.</p>
+      <div class="nf-actions">
+        <a href="/" class="nf-btn nf-btn-primary" data-i18n="backHome">홈으로 돌아가기</a>
+        <a href="/minesweeper/" class="nf-btn nf-btn-secondary">💣 <span data-i18n="linkMinesweeper">지뢰 찾기</span></a>
+        <a href="/reverse/" class="nf-btn nf-btn-secondary">⏪ <span data-i18n="linkReverse">역재생 스튜디오</span></a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.Playground.registerI18n({
+      ko: {
+        pageTitle: '404 — 페이지를 찾을 수 없습니다 | Playground',
+        title: '페이지를 찾을 수 없습니다',
+        desc: '주소가 잘못되었거나 이동된 페이지입니다. 아래 버튼으로 Playground 홈이나 다른 앱으로 이동해 보세요.',
+        backHome: '홈으로 돌아가기',
+        linkMinesweeper: '지뢰 찾기',
+        linkReverse: '역재생 스튜디오',
+      },
+      en: {
+        pageTitle: '404 — Page Not Found | Playground',
+        title: 'Page Not Found',
+        desc: 'The page you are looking for may have moved or does not exist. Jump back to Playground home or try one of the apps below.',
+        backHome: 'Back to Home',
+        linkMinesweeper: 'Minesweeper',
+        linkReverse: 'Reverse Studio',
+      },
+    });
+  </script>
+</body>
+</html>

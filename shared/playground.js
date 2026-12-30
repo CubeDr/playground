@@ -5,10 +5,16 @@
     ko: {
       brandName: 'Playground',
       langSwitchAriaLabel: '언어 선택',
+      footerPrivacy: '개인정보처리방침',
+      footerContact: '문의',
+      footerAriaLabel: '사이트 푸터',
     },
     en: {
       brandName: 'Playground',
       langSwitchAriaLabel: 'Language selector',
+      footerPrivacy: 'Privacy Policy',
+      footerContact: 'Contact',
+      footerAriaLabel: 'Site footer',
     },
   };
 
@@ -151,6 +157,56 @@
     mount.appendChild(header);
   }
 
+  function updateFooterState() {
+    const mount = document.getElementById('pg-footer');
+    if (!mount) return;
+    const footer = mount.querySelector('.pg-footer');
+    if (footer) footer.setAttribute('aria-label', t('footerAriaLabel'));
+    const privacyLink = mount.querySelector('[data-footer-link="privacy"]');
+    if (privacyLink) privacyLink.textContent = t('footerPrivacy');
+    const contactLink = mount.querySelector('[data-footer-link="contact"]');
+    if (contactLink) contactLink.textContent = t('footerContact');
+  }
+
+  function getRootPrefix() {
+    const footerMount = document.getElementById('pg-footer');
+    if (footerMount && footerMount.hasAttribute('data-root')) {
+      return footerMount.getAttribute('data-root') || '';
+    }
+    const headerMount = document.getElementById('pg-header');
+    if (headerMount && headerMount.hasAttribute('data-root')) {
+      return headerMount.getAttribute('data-root') || '';
+    }
+    return '';
+  }
+
+  function mountFooter() {
+    if (!document.body) return;
+    let mount = document.getElementById('pg-footer');
+    if (!mount) {
+      mount = document.createElement('div');
+      mount.id = 'pg-footer';
+      document.body.appendChild(mount);
+    }
+
+    const root = getRootPrefix();
+    const footer = document.createElement('footer');
+    footer.className = 'pg-footer';
+    footer.setAttribute('aria-label', t('footerAriaLabel'));
+    footer.innerHTML = `
+      <div class="pg-footer-inner">
+        <span class="pg-footer-copy">© 2026 Playground · hyuni.dev</span>
+        <nav class="pg-footer-links" aria-label="${t('footerAriaLabel')}">
+          <a href="${root}privacy/" class="pg-footer-link" data-footer-link="privacy">${t('footerPrivacy')}</a>
+          <a href="${root}privacy/#contact" class="pg-footer-link" data-footer-link="contact">${t('footerContact')}</a>
+        </nav>
+      </div>
+    `;
+
+    mount.innerHTML = '';
+    mount.appendChild(footer);
+  }
+
   function setLang(lang, { persist = true } = {}) {
     if (!isValidLang(lang)) return;
     currentLang = lang;
@@ -163,6 +219,7 @@
     }
     document.documentElement.lang = lang;
     updateHeaderState();
+    updateFooterState();
     applyTranslations(document);
     window.dispatchEvent(new CustomEvent('playground:langchange', { detail: { lang } }));
   }
@@ -182,11 +239,17 @@
   document.documentElement.lang = currentLang;
   if (document.getElementById('pg-header')) {
     mountHeader();
-  } else {
+  }
+  if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
-      if (document.getElementById('pg-header')) mountHeader();
+      if (document.getElementById('pg-header') && !document.querySelector('#pg-header .pg-header')) {
+        mountHeader();
+      }
+      mountFooter();
       applyTranslations(document);
     });
+  } else {
+    mountFooter();
   }
 
   // Sync language across tabs
@@ -204,5 +267,6 @@
     t,
     applyTranslations,
     mountHeader,
+    mountFooter,
   };
 })();

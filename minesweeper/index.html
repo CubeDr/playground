@@ -73,6 +73,35 @@
             "item": "https://playground.hyuni.dev/minesweeper/"
           }
         ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "모바일에서 깃발은 어떻게 꽂나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "보드 위의 '깃발' 모드로 전환해 탭하거나, 닫힌 칸을 약 0.4초간 길게 눌러 깃발을 꽂고 해제할 수 있습니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "숫자 주변을 한 번에 열 수 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "숫자와 같은 개수의 깃발을 주변에 꽂은 뒤 PC에서는 휠클릭(또는 클릭), 모바일에서는 해당 숫자 칸을 탭하면 남은 칸이 자동으로 열립니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "최고 기록은 어디에 저장되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "난이도별(초급·중급·고급) 최고 기록은 브라우저 localStorage에만 저장되며 서버로 전송되지 않습니다."
+            }
+          }
+        ]
       }
     ]
   }
@@ -135,8 +164,56 @@
         <button type="button" class="ms-play-again-btn" id="play-again-btn" data-i18n="playAgain">Play Again</button>
       </div>
 
+      <div class="ms-mode-bar">
+        <div class="ms-mode-switch" role="group" data-i18n-aria-label="modeAriaLabel" aria-label="Input mode">
+          <button type="button" class="ms-mode-btn active" id="mode-reveal" aria-pressed="true" data-i18n="modeReveal">⛏️ 열기</button>
+          <button type="button" class="ms-mode-btn" id="mode-flag" aria-pressed="false" data-i18n="modeFlag">🚩 깃발</button>
+        </div>
+        <div class="ms-best-badge" id="best-time-badge">🏆 최고 기록: --</div>
+      </div>
+
       <div class="ms-board-wrap">
         <table id="game-board" data-i18n-aria-label="boardAriaLabel" aria-label="Minesweeper board"></table>
+      </div>
+    </section>
+
+    <section class="pg-guide" data-i18n-aria-label="guideAriaLabel" aria-label="Game guide and FAQ">
+      <h2 class="pg-guide-title" data-i18n="guideTitle">지뢰 찾기 가이드 &amp; 자주 묻는 질문</h2>
+      <div class="pg-guide-grid">
+        <div class="pg-guide-card">
+          <h3 data-i18n="guideRulesTitle">기본 규칙</h3>
+          <p data-i18n="guideRulesBody">모든 안전한 칸을 열면 승리합니다. 열린 칸의 숫자는 인접한 8칸 안에 숨겨진 지뢰의 개수를 뜻합니다. 지뢰로 의심되는 칸에 깃발을 꽂아 표시해 두세요.</p>
+        </div>
+        <div class="pg-guide-card">
+          <h3 data-i18n="guideControlsTitle">PC · 모바일 조작법</h3>
+          <ul>
+            <li data-i18n="guideControls1">PC: 좌클릭(열기) · 우클릭(깃발) · 휠클릭 또는 열린 숫자 클릭(주변 자동 열기)</li>
+            <li data-i18n="guideControls2">모바일: 상단 열기/깃발 전환 버튼 사용 또는 닫힌 칸을 길게 눌러(0.4초) 깃발 토글</li>
+          </ul>
+        </div>
+        <div class="pg-guide-card">
+          <h3 data-i18n="guideLevelsTitle">난이도 안내</h3>
+          <ul>
+            <li data-i18n="guideLevel1">초급: 9×9 보드 · 지뢰 10개</li>
+            <li data-i18n="guideLevel2">중급: 16×16 보드 · 지뢰 40개</li>
+            <li data-i18n="guideLevel3">고급: 30×16 보드 · 지뢰 75개</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pg-faq-list">
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq1Q">모바일에서 깃발은 어떻게 꽂나요?</h4>
+          <p data-i18n="faq1A">보드 위의 '깃발' 모드로 전환해 탭하거나, 닫힌 칸을 약 0.4초간 길게 눌러 깃발을 꽂고 해제할 수 있습니다.</p>
+        </article>
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq2Q">숫자 주변을 한 번에 열 수 있나요?</h4>
+          <p data-i18n="faq2A">숫자와 같은 개수의 깃발을 주변에 꽂은 뒤 PC에서는 휠클릭(또는 클릭), 모바일에서는 해당 숫자 칸을 탭하면 남은 칸이 자동으로 열립니다.</p>
+        </article>
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq3Q">최고 기록은 어디에 저장되나요?</h4>
+          <p data-i18n="faq3A">난이도별(초급·중급·고급) 최고 기록은 브라우저 localStorage에만 저장되며 서버로 전송되지 않습니다.</p>
+        </article>
       </div>
     </section>
   </main>

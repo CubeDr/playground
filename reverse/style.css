@@ -45,6 +45,8 @@
 }
 
 .app-shell {
+  width: 100%;
+  min-width: 0;
   max-width: 960px;
   margin: 0 auto;
   padding: 28px 20px 52px;
@@ -253,6 +255,7 @@
 
 /* OLED Screen */
 .screen {
+  min-width: 0;
   background: var(--bg-screen);
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: var(--radius-md);
@@ -269,6 +272,7 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .screen-meta {
@@ -276,7 +280,7 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  flex: 1 1 200px;
+  flex: 1 1 0%;
 }
 
 .mode-badge {
@@ -312,6 +316,8 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 /* Twin Tape Reels */
@@ -1061,8 +1067,10 @@
 .shortcuts {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px 14px;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .shortcuts kbd {

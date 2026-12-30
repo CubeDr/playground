@@ -7,8 +7,13 @@ document.addEventListener('DOMContentLoaded', () => {
         pageTitle: '지뢰 찾기 (Minesweeper) — Playground | hyuni.dev',
         pageDescription: '초급(9×9), 중급(16×16), 고급(30×16) 난이도와 휠클릭 주변 자동 열기를 지원하는 다크 테마 웹 지뢰 찾기 게임.',
         title: '지뢰 찾기',
-        hint: '좌클릭: 열기 · 우클릭: 깃발 · 휠클릭: 주변 열기',
+        hint: '좌클릭: 열기 · 우클릭/길게 누르기: 깃발 · 숫자 클릭/휠클릭: 주변 열기',
         difficultyAriaLabel: '난이도 선택',
+        modeAriaLabel: '입력 모드 선택',
+        modeReveal: '⛏️ 열기',
+        modeFlag: '🚩 깃발',
+        bestTimeEmpty: '🏆 최고 기록: --',
+        bestTimeValue: '🏆 최고 기록: {time}초',
         beginner: '초급',
         intermediate: '중급',
         advanced: '고급',
@@ -22,14 +27,37 @@ document.addEventListener('DOMContentLoaded', () => {
         statusLost: '게임 오버',
         playAgain: '다시 하기',
         winMessage: '🎉 축하합니다! {time}초 만에 모든 지뢰를 피했습니다!',
+        winMessageRecord: '🏆 신기록 달성! {time}초 만에 모든 지뢰를 피했습니다!',
         loseMessage: '💥 지뢰를 밟았습니다! 다시 도전해 보세요.',
+        guideAriaLabel: '지뢰 찾기 가이드 및 자주 묻는 질문',
+        guideTitle: '지뢰 찾기 가이드 & 자주 묻는 질문',
+        guideRulesTitle: '기본 규칙',
+        guideRulesBody: '모든 안전한 칸을 열면 승리합니다. 열린 칸의 숫자는 인접한 8칸 안에 숨겨진 지뢰의 개수를 뜻합니다. 지뢰로 의심되는 칸에 깃발을 꽂아 표시해 두세요.',
+        guideControlsTitle: 'PC · 모바일 조작법',
+        guideControls1: 'PC: 좌클릭(열기) · 우클릭(깃발) · 휠클릭 또는 열린 숫자 클릭(주변 자동 열기)',
+        guideControls2: '모바일: 상단 열기/깃발 전환 버튼 사용 또는 닫힌 칸을 길게 눌러(0.4초) 깃발 토글',
+        guideLevelsTitle: '난이도 안내',
+        guideLevel1: '초급: 9×9 보드 · 지뢰 10개',
+        guideLevel2: '중급: 16×16 보드 · 지뢰 40개',
+        guideLevel3: '고급: 30×16 보드 · 지뢰 75개',
+        faq1Q: '모바일에서 깃발은 어떻게 꽂나요?',
+        faq1A: '보드 위의 \'깃발\' 모드로 전환해 탭하거나, 닫힌 칸을 약 0.4초간 길게 눌러 깃발을 꽂고 해제할 수 있습니다.',
+        faq2Q: '숫자 주변을 한 번에 열 수 있나요?',
+        faq2A: '숫자와 같은 개수의 깃발을 주변에 꽂은 뒤 PC에서는 휠클릭(또는 클릭), 모바일에서는 해당 숫자 칸을 탭하면 남은 칸이 자동으로 열립니다.',
+        faq3Q: '최고 기록은 어디에 저장되나요?',
+        faq3A: '난이도별(초급·중급·고급) 최고 기록은 브라우저 localStorage에만 저장되며 서버로 전송되지 않습니다.',
       },
       en: {
         pageTitle: 'Minesweeper — Playground | hyuni.dev',
         pageDescription: 'Dark-theme web Minesweeper featuring Beginner (9×9), Intermediate (16×16), and Advanced (30×16) boards with middle-click chord reveal.',
         title: 'Minesweeper',
-        hint: 'Left-click: Reveal · Right-click: Flag · Middle-click: Chord',
+        hint: 'Click: Reveal · Right-click / Long-press: Flag · Click number / Middle-click: Chord',
         difficultyAriaLabel: 'Difficulty',
+        modeAriaLabel: 'Input mode',
+        modeReveal: '⛏️ Reveal',
+        modeFlag: '🚩 Flag',
+        bestTimeEmpty: '🏆 Best: --',
+        bestTimeValue: '🏆 Best: {time}s',
         beginner: 'Beginner',
         intermediate: 'Intermediate',
         advanced: 'Advanced',
@@ -43,12 +71,32 @@ document.addEventListener('DOMContentLoaded', () => {
         statusLost: 'Game Over',
         playAgain: 'Play Again',
         winMessage: '🎉 You win in {time} seconds!',
+        winMessageRecord: '🏆 New Best! You win in {time} seconds!',
         loseMessage: '💥 Game Over! You hit a mine.',
+        guideAriaLabel: 'Minesweeper guide and FAQ',
+        guideTitle: 'How to Play & FAQ',
+        guideRulesTitle: 'Rules',
+        guideRulesBody: 'Reveal every safe cell to win. Each number tells you how many mines are hidden in the 8 surrounding cells. Place flags on suspected mines to stay safe.',
+        guideControlsTitle: 'Desktop & Mobile Controls',
+        guideControls1: 'Desktop: Left-click (Reveal) · Right-click (Flag) · Middle-click or click revealed number (Chord)',
+        guideControls2: 'Mobile: Switch between Reveal/Flag buttons or long-press a hidden cell (~0.4s) to toggle a flag',
+        guideLevelsTitle: 'Difficulties',
+        guideLevel1: 'Beginner: 9×9 board · 10 mines',
+        guideLevel2: 'Intermediate: 16×16 board · 40 mines',
+        guideLevel3: 'Advanced: 30×16 board · 75 mines',
+        faq1Q: 'How do I place flags on mobile?',
+        faq1A: 'Switch to the Flag toggle above the board and tap, or long-press a hidden cell for ~0.4 seconds to toggle a flag.',
+        faq2Q: 'Can I open surrounding safe cells at once?',
+        faq2A: 'Yes. Once matching flags surround a revealed number, middle-click (or simply tap/click) the number to chord-reveal remaining neighbors.',
+        faq3Q: 'Where are my best times stored?',
+        faq3A: 'Best times for Beginner, Intermediate, and Advanced are stored locally in your browser localStorage and never sent to a server.',
       },
     });
   }
 
   const t = (key, vars) => (pg ? pg.t(key, vars) : key);
+
+  const BEST_TIME_KEY = 'playground-minesweeper-best';
 
   let board = [];
   let mines = 10;
@@ -57,6 +105,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let timer;
   let isGameStarted = false;
   let isGameOver = false;
+  let isNewRecord = false;
+  let inputMode = 'reveal'; // 'reveal' | 'flag'
   let gameState = 'ready'; // 'ready' | 'playing' | 'won' | 'lost'
   let currentLevel = 'beginner';
   let width = 9;
@@ -71,6 +121,61 @@ document.addEventListener('DOMContentLoaded', () => {
   const resultBanner = document.getElementById('result-banner');
   const resultMessage = document.getElementById('result-message');
   const playAgainBtn = document.getElementById('play-again-btn');
+  const modeRevealBtn = document.getElementById('mode-reveal');
+  const modeFlagBtn = document.getElementById('mode-flag');
+  const bestTimeBadge = document.getElementById('best-time-badge');
+
+  function loadBestTimes() {
+    try {
+      const raw = window.localStorage.getItem(BEST_TIME_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveBestTime(level, seconds) {
+    const scores = loadBestTimes();
+    const prev = scores[level];
+    if (typeof prev !== 'number' || seconds < prev) {
+      scores[level] = seconds;
+      try {
+        window.localStorage.setItem(BEST_TIME_KEY, JSON.stringify(scores));
+      } catch {
+        // Ignore storage errors
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function updateBestTimeUI() {
+    if (!bestTimeBadge) return;
+    const best = loadBestTimes()[currentLevel];
+    if (typeof best === 'number') {
+      bestTimeBadge.textContent = t('bestTimeValue', { time: best });
+    } else {
+      bestTimeBadge.textContent = t('bestTimeEmpty');
+    }
+  }
+
+  function setInputMode(mode) {
+    inputMode = mode === 'flag' ? 'flag' : 'reveal';
+    if (modeRevealBtn) {
+      const active = inputMode === 'reveal';
+      modeRevealBtn.classList.toggle('active', active);
+      modeRevealBtn.setAttribute('aria-pressed', String(active));
+    }
+    if (modeFlagBtn) {
+      const active = inputMode === 'flag';
+      modeFlagBtn.classList.toggle('active', active);
+      modeFlagBtn.setAttribute('aria-pressed', String(active));
+    }
+  }
+
+  if (modeRevealBtn) modeRevealBtn.addEventListener('click', () => setInputMode('reveal'));
+  if (modeFlagBtn) modeFlagBtn.addEventListener('click', () => setInputMode('flag'));
 
   const levelButtons = {
     beginner: document.getElementById('beginner'),
@@ -102,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
       statusText.textContent = t('statusWon');
       resultBanner.hidden = false;
       resultBanner.className = 'ms-result-banner win';
-      resultMessage.textContent = t('winMessage', { time });
+      resultMessage.textContent = t(isNewRecord ? 'winMessageRecord' : 'winMessage', { time });
     } else if (gameState === 'lost') {
       statusIcon.textContent = '💥';
       statusText.textContent = t('statusLost');
@@ -110,6 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resultBanner.className = 'ms-result-banner lose';
       resultMessage.textContent = t('loseMessage');
     }
+    updateBestTimeUI();
   }
 
   window.addEventListener('playground:langchange', () => {
@@ -144,6 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
     time = 0;
     isGameStarted = false;
     isGameOver = false;
+    isNewRecord = false;
     gameState = 'ready';
     board = [];
     minesLeftElement.textContent = String(minesLeft).padStart(3, '0');
@@ -193,7 +300,61 @@ document.addEventListener('DOMContentLoaded', () => {
       for (let j = 0; j < width; j++) {
         const cellElement = rowElement.insertCell();
         cellElement.classList.add('hidden');
-        cellElement.addEventListener('click', () => handleClick(i, j));
+
+        let longPressTimer = null;
+        let longPressTriggered = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        const clearLongPress = () => {
+          if (longPressTimer !== null) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+          }
+        };
+
+        cellElement.addEventListener(
+          'touchstart',
+          (e) => {
+            if (e.touches.length !== 1) return;
+            longPressTriggered = false;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            if (!isGameOver && !board[i][j].isRevealed) {
+              longPressTimer = setTimeout(() => {
+                longPressTimer = null;
+                longPressTriggered = true;
+                handleRightClick(i, j);
+                if (typeof navigator.vibrate === 'function') {
+                  navigator.vibrate(15);
+                }
+              }, 420);
+            }
+          },
+          { passive: true }
+        );
+
+        cellElement.addEventListener(
+          'touchmove',
+          (e) => {
+            if (longPressTimer === null || e.touches.length !== 1) return;
+            const dx = Math.abs(e.touches[0].clientX - touchStartX);
+            const dy = Math.abs(e.touches[0].clientY - touchStartY);
+            if (dx > 10 || dy > 10) clearLongPress();
+          },
+          { passive: true }
+        );
+
+        cellElement.addEventListener('touchend', clearLongPress);
+        cellElement.addEventListener('touchcancel', clearLongPress);
+
+        cellElement.addEventListener('click', () => {
+          if (longPressTriggered) {
+            longPressTriggered = false;
+            return;
+          }
+          handleClick(i, j);
+        });
         cellElement.addEventListener('contextmenu', (e) => {
           e.preventDefault();
           handleRightClick(i, j);
@@ -231,9 +392,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function handleClick(x, y) {
     if (isGameOver) return;
-    beginPlayIfNeeded();
     const cell = board[x][y];
-    if (cell.isRevealed || cell.isFlagged) return;
+    if (cell.isRevealed) {
+      if (cell.adjacentMines > 0) {
+        handleWheelClick(x, y);
+      }
+      return;
+    }
+    if (inputMode === 'flag') {
+      handleRightClick(x, y);
+      return;
+    }
+    beginPlayIfNeeded();
+    if (cell.isFlagged) return;
     if (cell.isMine) {
       gameOver(x, y);
     } else {
@@ -393,6 +564,7 @@ document.addEventListener('DOMContentLoaded', () => {
       isGameOver = true;
       gameState = 'won';
       clearInterval(timer);
+      isNewRecord = saveBestTime(currentLevel, time);
       updateStatusUI();
     }
   }

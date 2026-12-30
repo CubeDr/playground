@@ -231,6 +231,66 @@
   background: rgba(255, 255, 255, 0.22);
 }
 
+/* Input Mode Toggle & Best Time Bar */
+.ms-mode-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ms-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--pg-bg-screen);
+  border: 1px solid var(--pg-border);
+}
+
+.ms-mode-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--pg-text-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ms-mode-btn:hover {
+  color: var(--pg-text);
+}
+
+.ms-mode-btn.active {
+  background: var(--pg-primary-gradient);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+}
+
+#mode-flag.active {
+  background: linear-gradient(135deg, #ff5e3a, #ff3b4e);
+  box-shadow: 0 4px 12px rgba(255, 94, 58, 0.35);
+}
+
+.ms-best-badge {
+  font-family: var(--pg-font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--pg-text-muted);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--pg-surface);
+  border: 1px solid var(--pg-border);
+  white-space: nowrap;
+}
+
 /* Board Wrapper & Cells */
 .ms-board-wrap {
   max-width: 100%;

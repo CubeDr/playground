@@ -20,6 +20,7 @@ All projects in this repository must share the unified dark studio theme, sticky
 2. **Unified header:** Place `<div id="pg-header" data-project="<id>" data-root="../"></div>` followed by `<script src="../shared/playground.js"></script>` at the top of `<body>`.
 3. **Theme tokens:** Use `--pg-*` CSS custom properties from `shared/playground.css` for backgrounds, surfaces, borders, text, radii, and fonts. Scope project resets so they do not override `.pg-header` styles.
 4. **Language support (KO/EN):** Register project translations via `window.Playground.registerI18n({ ko: {...}, en: {...} })`, mark static elements with `data-i18n*` attributes, and listen to the `playground:langchange` event for dynamic UI updates.
+5. **Unified footer & content readiness:** `shared/playground.js` automatically appends the unified `.pg-footer` (`Privacy Policy` / `Contact`). Include a concise `.pg-guide` (rules/how-to + FAQ) section on app pages for search quality and ad-review readiness, and wrap any future banner ads in `.pg-ad-slot` to prevent layout shift (CLS).
 
 ---
 
@@ -46,7 +47,7 @@ This file contains instructions for the AI assistant to maintain the `index.html
 Whenever a new subproject folder is added to this workspace, update the `index.html` file to include a link to the new project by following these steps:
 
 1. **Scan for Projects:** List the directories in the root of the workspace.
-2. **Filter:** Ignore any hidden directories (like `.git`, `.vscode`, `.gemini`), dependency folders (like `node_modules`), and the `shared` assets directory.
+2. **Filter:** Ignore any hidden directories (like `.git`, `.vscode`, `.gemini`), dependency folders (like `node_modules`), the `shared` assets directory, and utility pages like `privacy`.
 3. **Compare with Index:** Check the `<main class="projects-grid">` section of `index.html` to see which projects already have cards.
 4. **Add Missing Cards:** For every valid project folder that is missing from the `index.html`, create a new HTML card block.
 5. **Content Generation:**
