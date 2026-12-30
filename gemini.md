@@ -1,3 +1,17 @@
+# Project Rules
+
+## Git Branch & Deployment Workflow
+
+This repository deploys automatically to `playground.hyuni.dev` via GitHub Pages whenever changes are pushed to `main`.
+
+1. **Always work on `development`:** Create or switch to the `development` branch before making any edits or commits. Never commit directly to `main`.
+2. **Deploy only on explicit request:** Do **not** merge into `main` or push to `origin/main` unless the user explicitly asks to deploy.
+3. **Deployment procedure (when requested):**
+   - Merge `development` into `main` and push `origin/main`.
+   - Switch back to `development` immediately afterward so future work stays on `development`.
+
+---
+
 # Update Playground Index
 
 This file contains instructions for the AI assistant to maintain the `index.html` file.
