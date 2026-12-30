@@ -1,4 +1,11 @@
-import { FACE_COLORS, FACES, RubiksCubeEngine } from './engine.js';
+import {
+  FACE_COLORS,
+  FACE_TURN_SPEC,
+  FACES,
+  generateScrambleMoves,
+  getCubieStickerIndex,
+  RubiksCubeEngine,
+} from './engine.js';
 
 const pg = window.Playground;
 
@@ -92,6 +99,7 @@ const engine = new RubiksCubeEngine();
 const els = {
   stage: document.getElementById('cubeStage'),
   cube: document.getElementById('cube3d'),
+  pivot: document.getElementById('cubePivot'),
   movesCount: document.getElementById('movesCount'),
   timerReadout: document.getElementById('timerReadout'),
   statusReadout: document.getElementById('statusReadout'),
@@ -106,15 +114,48 @@ const els = {
 
 const stickerEls = {};
 FACES.forEach((face) => {
-  const faceEl = els.cube.querySelector(`.rc-face-${face}`);
-  stickerEls[face] = [];
-  for (let i = 0; i < 9; i += 1) {
-    const s = document.createElement('div');
-    s.className = 'rc-sticker';
-    faceEl.appendChild(s);
-    stickerEls[face].push(s);
-  }
+  stickerEls[face] = Array(9).fill(null);
 });
+
+const cubies = [];
+for (let x = -1; x <= 1; x += 1) {
+  for (let y = -1; y <= 1; y += 1) {
+    for (let z = -1; z <= 1; z += 1) {
+      const cubieEl = document.createElement('div');
+      cubieEl.className = 'rc-cubie';
+      cubieEl.style.transform = `translate3d(calc(${x} * var(--cubie-size)), calc(${-y} * var(--cubie-size)), calc(${z} * var(--cubie-size)))`;
+
+      for (const face of FACES) {
+        const faceEl = document.createElement('div');
+        faceEl.className = `rc-cubie-face rc-cubie-face-${face}`;
+
+        const isExterior =
+          (face === 'F' && z === 1) ||
+          (face === 'B' && z === -1) ||
+          (face === 'R' && x === 1) ||
+          (face === 'L' && x === -1) ||
+          (face === 'U' && y === 1) ||
+          (face === 'D' && y === -1);
+
+        if (isExterior) {
+          const sticker = document.createElement('div');
+          sticker.className = 'rc-sticker';
+          faceEl.appendChild(sticker);
+          stickerEls[face][getCubieStickerIndex(face, x, y, z)] = sticker;
+        }
+
+        cubieEl.appendChild(faceEl);
+      }
+
+      els.cube.appendChild(cubieEl);
+      cubies.push({ el: cubieEl, x, y, z });
+    }
+  }
+}
+
+const reducedMotionQuery = window.matchMedia
+  ? window.matchMedia('(prefers-reduced-motion: reduce)')
+  : { matches: false };
 
 let viewX = -26;
 let viewY = -38;
@@ -125,6 +166,10 @@ let timerStart = 0;
 let elapsedMs = 0;
 let timerId = null;
 let sessionLog = [];
+
+let animQueue = [];
+let activeAnim = null;
+let animToken = 0;
 
 function formatTime(ms) {
   const totalSec = ms / 1000;
@@ -174,7 +219,9 @@ function renderCube() {
     }
   }
 
-  const solved = engine.isSolved();
+  const hasPendingScramble =
+    (activeAnim && activeAnim.isScramble) || animQueue.some((item) => item.isScramble);
+  const solved = !hasPendingScramble && engine.isSolved();
   els.movesCount.textContent = String(playerMoves);
   els.statusReadout.textContent = t(solved ? 'statusSolved' : 'statusScrambled');
   els.statusReadout.classList.toggle('is-scrambled', !solved);
@@ -194,38 +241,259 @@ function renderCube() {
   }
 }
 
-function performMove(notation) {
-  if (scrambleActive && !timerRunning) {
-    startTimer();
-  }
-  if (engine.applyMove(notation)) {
-    playerMoves += 1;
-    sessionLog.push(notation);
-    renderCube();
+function returnPivotCubies() {
+  els.pivot.style.transition = 'none';
+  els.pivot.style.transform = '';
+  while (els.pivot.firstChild) {
+    els.cube.appendChild(els.pivot.firstChild);
   }
 }
 
+function clearActiveListeners() {
+  if (!activeAnim) return;
+  if (activeAnim.timer) {
+    clearTimeout(activeAnim.timer);
+    activeAnim.timer = null;
+  }
+  if (activeAnim.onEnd) {
+    els.pivot.removeEventListener('transitionend', activeAnim.onEnd);
+    activeAnim.onEnd = null;
+  }
+}
+
+function cancelAllAnimations() {
+  animToken += 1;
+  clearActiveListeners();
+  activeAnim = null;
+  animQueue = [];
+  returnPivotCubies();
+}
+
+function flushScrambleAnimations() {
+  if (!(activeAnim && activeAnim.isScramble) && !animQueue.some((item) => item.isScramble)) {
+    return;
+  }
+  animToken += 1;
+  const commits = [];
+  if (activeAnim) {
+    clearActiveListeners();
+    if (activeAnim.isScramble) {
+      commits.push(activeAnim.commit);
+    } else {
+      commits.push(activeAnim.commit);
+    }
+    activeAnim = null;
+  }
+  returnPivotCubies();
+
+  const remaining = [];
+  for (const item of animQueue) {
+    if (item.isScramble) {
+      commits.push(item.commit);
+    } else {
+      remaining.push(item);
+    }
+  }
+  animQueue = remaining;
+
+  for (const fn of commits) {
+    fn({ skipRender: true });
+  }
+  renderCube();
+}
+
+function pumpAnimationQueue() {
+  if (activeAnim || animQueue.length === 0) return;
+
+  const task = animQueue.shift();
+  const spec = FACE_TURN_SPEC[task.face];
+  if (!spec) {
+    task.commit();
+    pumpAnimationQueue();
+    return;
+  }
+
+  const effectiveDuration = reducedMotionQuery.matches ? 0 : task.duration;
+  if (effectiveDuration <= 0) {
+    task.commit();
+    pumpAnimationQueue();
+    return;
+  }
+
+  const token = animToken;
+  const current = { ...task, timer: null, onEnd: null, finished: false };
+  activeAnim = current;
+
+  const finish = () => {
+    if (current.finished || token !== animToken) return;
+    current.finished = true;
+    clearActiveListeners();
+    returnPivotCubies();
+    activeAnim = null;
+    current.commit();
+    pumpAnimationQueue();
+  };
+
+  els.pivot.style.transition = 'none';
+  els.pivot.style.transform = '';
+
+  for (const c of cubies) {
+    if (c[spec.layerAxis] === spec.layerVal) {
+      els.pivot.appendChild(c.el);
+    }
+  }
+
+  void els.pivot.offsetWidth;
+
+  current.onEnd = (e) => {
+    if (e.target === els.pivot && e.propertyName === 'transform') {
+      finish();
+    }
+  };
+  els.pivot.addEventListener('transitionend', current.onEnd);
+  current.timer = setTimeout(finish, effectiveDuration + 60);
+
+  const deg = task.dir * spec.cwDeg;
+  els.pivot.style.transition = `transform ${effectiveDuration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+  els.pivot.style.transform = `rotate${spec.axis}(${deg}deg)`;
+}
+
+function enqueueTurn(task) {
+  animQueue.push(task);
+  pumpAnimationQueue();
+}
+
+function parseNotation(notation) {
+  const trimmed = String(notation || '').trim();
+  if (!trimmed) return null;
+  const face = trimmed[0].toUpperCase();
+  if (!FACE_TURN_SPEC[face]) return null;
+  return {
+    notation: trimmed,
+    face,
+    dir: trimmed.endsWith("'") ? -1 : 1,
+  };
+}
+
+function performMove(notation) {
+  const parsed = parseNotation(notation);
+  if (!parsed) return;
+
+  flushScrambleAnimations();
+
+  if (scrambleActive && !timerRunning) {
+    startTimer();
+  }
+
+  const duration = activeAnim || animQueue.length > 0 ? 120 : 210;
+  enqueueTurn({
+    face: parsed.face,
+    dir: parsed.dir,
+    duration,
+    isScramble: false,
+    commit: ({ skipRender = false } = {}) => {
+      if (engine.applyMove(parsed.notation)) {
+        playerMoves += 1;
+        sessionLog.push(parsed.notation);
+      }
+      if (!skipRender) {
+        renderCube();
+      }
+    },
+  });
+}
+
 function handleScramble() {
+  cancelAllAnimations();
   resetTimer();
-  engine.scramble(20);
+  engine.reset();
   playerMoves = 0;
   sessionLog = [];
   scrambleActive = true;
   els.solvedBanner.hidden = true;
-  renderCube();
-}
 
-function handleUndo() {
-  const undone = engine.undo();
-  if (!undone) return;
-  if (sessionLog.length > 0) {
-    sessionLog.pop();
-    playerMoves = Math.max(0, playerMoves - 1);
+  const moves = generateScrambleMoves(20);
+  // Ensure the final scrambled state is never solved.
+  const previewEngine = new RubiksCubeEngine();
+  for (const m of moves) {
+    previewEngine.applyMove(m);
+  }
+  if (previewEngine.isSolved()) {
+    moves.push('R');
+  }
+
+  for (const notation of moves) {
+    const parsed = parseNotation(notation);
+    enqueueTurn({
+      face: parsed.face,
+      dir: parsed.dir,
+      duration: 55,
+      isScramble: true,
+      commit: ({ skipRender = false } = {}) => {
+        engine.applyMove(parsed.notation);
+        if (!skipRender) {
+          renderCube();
+        }
+      },
+    });
   }
   renderCube();
 }
 
+function handleUndo() {
+  flushScrambleAnimations();
+
+  const history = engine.getMoves();
+  const pendingPlayerCount = animQueue.filter((item) => !item.isScramble).length +
+    (activeAnim && !activeAnim.isScramble ? 1 : 0);
+
+  if (pendingPlayerCount > 0) {
+    // Let pending move settle synchronously so undo targets the exact latest move.
+    animToken += 1;
+    clearActiveListeners();
+    const pendingCommits = [];
+    if (activeAnim) {
+      pendingCommits.push(activeAnim.commit);
+      activeAnim = null;
+    }
+    returnPivotCubies();
+    for (const item of animQueue) {
+      pendingCommits.push(item.commit);
+    }
+    animQueue = [];
+    for (const fn of pendingCommits) {
+      fn({ skipRender: true });
+    }
+    renderCube();
+  }
+
+  const latestHistory = engine.getMoves();
+  const last = latestHistory[latestHistory.length - 1];
+  if (!last || sessionLog.length === 0) return;
+
+  const parsed = parseNotation(last);
+  if (!parsed) return;
+
+  enqueueTurn({
+    face: parsed.face,
+    dir: -parsed.dir,
+    duration: 180,
+    isScramble: false,
+    commit: ({ skipRender = false } = {}) => {
+      const undone = engine.undo();
+      if (undone && sessionLog.length > 0) {
+        sessionLog.pop();
+        playerMoves = Math.max(0, playerMoves - 1);
+      }
+      if (!skipRender) {
+        renderCube();
+      }
+    },
+  });
+}
+
 function handleReset() {
+  cancelAllAnimations();
   resetTimer();
   engine.reset();
   playerMoves = 0;

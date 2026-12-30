@@ -51,11 +51,40 @@ function stickerPos(face, idx) {
   ];
 }
 
+// Exact CSS 3D rotation spec matching FACE_ROTATE_CW (CSS +Y points down, engine +Y points up).
+export const FACE_TURN_SPEC = {
+  U: { axis: 'Y', layerAxis: 'y', layerVal: 1, cwDeg: -90 },
+  D: { axis: 'Y', layerAxis: 'y', layerVal: -1, cwDeg: 90 },
+  F: { axis: 'Z', layerAxis: 'z', layerVal: 1, cwDeg: 90 },
+  B: { axis: 'Z', layerAxis: 'z', layerVal: -1, cwDeg: -90 },
+  R: { axis: 'X', layerAxis: 'x', layerVal: 1, cwDeg: 90 },
+  L: { axis: 'X', layerAxis: 'x', layerVal: -1, cwDeg: -90 },
+};
+
 function posToStickerIndex(face, x, y, z) {
   const { right, down } = FACE_BASIS[face];
   const u = x * right[0] + y * right[1] + z * right[2];
   const v = x * down[0] + y * down[1] + z * down[2];
   return (v + 1) * 3 + (u + 1);
+}
+
+export function getCubieStickerIndex(face, x, y, z) {
+  return posToStickerIndex(face, x, y, z);
+}
+
+export function generateScrambleMoves(movesCount = 20) {
+  const moves = [];
+  let lastFace = null;
+
+  for (let i = 0; i < movesCount; i += 1) {
+    const choices = FACES.filter((f) => f !== lastFace);
+    const face = choices[Math.floor(Math.random() * choices.length)];
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    moves.push(dir === 1 ? face : `${face}'`);
+    lastFace = face;
+  }
+
+  return moves;
 }
 
 // Precompute exact sticker destination maps for each face's CW turn.
@@ -164,17 +193,10 @@ export class RubiksCubeEngine {
 
   scramble(movesCount = 20) {
     this.reset();
-    const moves = [];
-    let lastFace = null;
+    const moves = generateScrambleMoves(movesCount);
 
-    for (let i = 0; i < movesCount; i += 1) {
-      const choices = FACES.filter((f) => f !== lastFace);
-      const face = choices[Math.floor(Math.random() * choices.length)];
-      const dir = Math.random() < 0.5 ? 1 : -1;
-      const notation = dir === 1 ? face : `${face}'`;
-      this.rotateFace(face, dir, { record: true });
-      moves.push(notation);
-      lastFace = face;
+    for (const notation of moves) {
+      this.applyMove(notation);
     }
 
     if (this.isSolved()) {

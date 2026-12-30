@@ -125,8 +125,8 @@
 
 /* 3D Cube Stage */
 .rc-stage {
-  --cube-size: 210px;
-  --cube-half: calc(var(--cube-size) / 2);
+  --cubie-size: 68px;
+  --cubie-half: 34px;
   position: relative;
   width: 100%;
   height: 390px;
@@ -150,8 +150,8 @@
 
 .rc-cube {
   position: relative;
-  width: var(--cube-size);
-  height: var(--cube-size);
+  width: 0;
+  height: 0;
   transform-style: preserve-3d;
   transform: rotateX(-26deg) rotateY(-38deg);
   transition: transform 0.08s linear;
@@ -161,33 +161,51 @@
   transition: none;
 }
 
-.rc-face {
+.rc-pivot {
   position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  gap: 5px;
-  padding: 5px;
-  background: #090d16;
-  border: 2px solid #0f172a;
-  border-radius: 10px;
-  backface-visibility: visible;
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.45);
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
 }
 
-.rc-face-F { transform: translateZ(var(--cube-half)); }
-.rc-face-B { transform: rotateY(180deg) translateZ(var(--cube-half)); }
-.rc-face-R { transform: rotateY(90deg) translateZ(var(--cube-half)); }
-.rc-face-L { transform: rotateY(-90deg) translateZ(var(--cube-half)); }
-.rc-face-U { transform: rotateX(90deg) translateZ(var(--cube-half)); }
-.rc-face-D { transform: rotateX(-90deg) translateZ(var(--cube-half)); }
+.rc-cubie {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cubie-size);
+  height: var(--cubie-size);
+  margin: calc(var(--cubie-size) / -2) 0 0 calc(var(--cubie-size) / -2);
+  transform-style: preserve-3d;
+}
+
+.rc-cubie-face {
+  position: absolute;
+  inset: -0.5px;
+  background: #0b0f17;
+  border-radius: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rc-cubie-face-F { transform: translateZ(var(--cubie-half)); }
+.rc-cubie-face-B { transform: rotateY(180deg) translateZ(var(--cubie-half)); }
+.rc-cubie-face-R { transform: rotateY(90deg) translateZ(var(--cubie-half)); }
+.rc-cubie-face-L { transform: rotateY(-90deg) translateZ(var(--cubie-half)); }
+.rc-cubie-face-U { transform: rotateX(90deg) translateZ(var(--cubie-half)); }
+.rc-cubie-face-D { transform: rotateX(-90deg) translateZ(var(--cubie-half)); }
 
 .rc-sticker {
-  border-radius: 8px;
-  border: 1px solid rgba(0, 0, 0, 0.35);
+  width: calc(100% - 10px);
+  height: calc(100% - 10px);
+  border-radius: 7px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.28), inset 0 -2px 4px rgba(0, 0, 0, 0.28);
-  transition: background-color 0.14s ease;
 }
 
 .rc-view-reset {
@@ -342,8 +360,15 @@
   }
 
   .rc-stage {
-    --cube-size: 138px;
-    height: 330px;
+    --cubie-size: 46px;
+    --cubie-half: 23px;
+    height: 320px;
+  }
+
+  .rc-sticker {
+    width: calc(100% - 7px);
+    height: calc(100% - 7px);
+    border-radius: 5px;
   }
 
   .rc-main-actions {
