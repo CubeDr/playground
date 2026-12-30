@@ -1,22 +1,57 @@
-export const DIGIT_PRESETS = [
-  { digits: 1, mass: 1, massLabel: '1', expected: 3 },
-  { digits: 2, mass: 100, massLabel: '100', expected: 31 },
-  { digits: 3, mass: 1e4, massLabel: '10⁴', expected: 314 },
-  { digits: 4, mass: 1e6, massLabel: '10⁶', expected: 3141 },
-  { digits: 5, mass: 1e8, massLabel: '10⁸', expected: 31415 },
-  { digits: 6, mass: 1e10, massLabel: '10¹⁰', expected: 314159 },
-  { digits: 7, mass: 1e12, massLabel: '10¹²', expected: 3141592 },
+export const MIN_MASS = 1;
+export const MAX_MASS = 1e12;
+
+export const MASS_PRESETS = [
+  { mass: 1, label: '1' },
+  { mass: 10, label: '10' },
+  { mass: 100, label: '100' },
+  { mass: 1e3, label: '10³' },
+  { mass: 1e4, label: '10⁴' },
+  { mass: 1e6, label: '10⁶' },
+  { mass: 1e8, label: '10⁸' },
+  { mass: 1e10, label: '10¹⁰' },
+  { mass: 1e12, label: '10¹²' },
 ];
+
+const SUPERSCRIPT_DIGITS = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+
+function toSuperscript(n) {
+  return String(n)
+    .split('')
+    .map((ch) => SUPERSCRIPT_DIGITS[Number(ch)] ?? ch)
+    .join('');
+}
+
+export function clampMass(raw) {
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return 10000;
+  return Math.max(MIN_MASS, Math.min(MAX_MASS, num));
+}
+
+export function formatMassLabel(mass) {
+  const m = clampMass(mass);
+  if (m >= 1000) {
+    const exp = Math.round(Math.log10(m));
+    if (Math.abs(m - Math.pow(10, exp)) / Math.pow(10, exp) < 1e-12) {
+      return `10${toSuperscript(exp)}`;
+    }
+  }
+  if (m < 10000) {
+    return Number.isInteger(m) ? m.toLocaleString() : Number(m.toFixed(2)).toString();
+  }
+  if (m >= 1e9) return `${Number((m / 1e9).toPrecision(3))}B`;
+  if (m >= 1e6) return `${Number((m / 1e6).toPrecision(3))}M`;
+  return `${Number((m / 1e3).toPrecision(3))}K`;
+}
 
 const MAX_PHASE_POINTS = 400;
 
 export class PiCollisionEngine {
   constructor(options = {}) {
-    this.digits = 4;
     this.m1 = 1;
-    this.m2 = 1e6;
+    this.m2 = 10000;
     this.w1 = 1.0;
-    this.w2 = 2.68;
+    this.w2 = 1.88;
     this.x1 = 3.2;
     this.x2 = 7.4;
     this.v1 = 0;
@@ -30,18 +65,16 @@ export class PiCollisionEngine {
     this.e0 = 0;
     this.phasePoints = [];
     this.lastEventType = null;
-    this.reset(options.digits ?? 4);
+    this.reset(options.mass2 ?? 10000);
   }
 
-  reset(digits = this.digits) {
-    const clampedDigits = Math.max(1, Math.min(7, Math.floor(digits)));
-    const preset = DIGIT_PRESETS.find((p) => p.digits === clampedDigits) || DIGIT_PRESETS[3];
+  reset(mass2 = this.m2) {
+    const clampedMass = clampMass(mass2);
 
-    this.digits = preset.digits;
     this.m1 = 1;
-    this.m2 = preset.mass;
+    this.m2 = clampedMass;
     this.w1 = 1.0;
-    this.w2 = Math.min(3.6, 1.0 + Math.log10(this.m2) * 0.28);
+    this.w2 = Math.min(3.6, 1.0 + Math.log10(this.m2) * 0.22);
     this.x1 = 3.2;
     this.x2 = 7.4;
     this.v1 = 0;
@@ -71,7 +104,7 @@ export class PiCollisionEngine {
     if (!force && this.phasePoints.length > 0) {
       const prev = this.phasePoints[this.phasePoints.length - 1];
       const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y);
-      if (this.digits >= 5 && dist < 0.012) {
+      if (this.m2 >= 1e8 && dist < 0.012) {
         return;
       }
     }
@@ -150,7 +183,8 @@ export class PiCollisionEngine {
     let processed = 0;
     let lastEvent = this.lastEventType;
     let hitBudget = false;
-    const sampleStride = this.digits >= 7 ? 2048 : this.digits === 6 ? 256 : this.digits === 5 ? 32 : 1;
+    const sampleStride =
+      this.m2 >= 1e12 ? 2048 : this.m2 >= 1e10 ? 256 : this.m2 >= 1e8 ? 32 : this.m2 >= 1e6 ? 4 : 1;
 
     while (processed < maxEvents) {
       const event = this.getNextEvent();

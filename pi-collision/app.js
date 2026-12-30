@@ -1,4 +1,4 @@
-import { DIGIT_PRESETS, PiCollisionEngine } from './engine.js';
+import { clampMass, formatMassLabel, PiCollisionEngine } from './engine.js';
 
 const pg = window.Playground;
 
@@ -14,7 +14,7 @@ const I18N = {
     statusReady: '준비',
     statusRunning: '충돌 중',
     statusPaused: '일시정지',
-    statusDone: '완료 (π!)',
+    statusDone: '완료',
     canvasAria: '파이 충돌 물리 시뮬레이션 캔버스',
     splitLabel: '블록 / 벽',
     btnPlay: '▶ 시작',
@@ -22,15 +22,11 @@ const I18N = {
     btnReset: '↺ 초기화',
     toggleSound: '🔊 소리',
     togglePhase: '📐 위상 공간',
-    digitsLabel: '목표 π 자릿수 (질량비 m₂ = 100ⁿ⁻¹)',
-    digitsAria: '목표 파이 자릿수 선택',
-    d1: '1자리 (1) → 3',
-    d2: '2자리 (100) → 31',
-    d3: '3자리 (10⁴) → 314',
-    d4: '4자리 (10⁶) → 3,141',
-    d5: '5자리 (10⁸) → 31,415',
-    d6: '6자리 (10¹⁰) → 314,159',
-    d7: '7자리 (10¹²) → 3,141,592',
+    massControlLabel: '큰 블록 질량 (m₂)',
+    massInputAria: '큰 블록 질량 직접 입력',
+    massSliderAria: '큰 블록 질량 로그 슬라이더',
+    massPresetsAria: '빠른 질량 선택',
+    btnApply: '적용',
     speedLabel: '재생 배속',
     speedAria: '배속 프리셋',
     phaseTitle: '위상 공간',
@@ -46,8 +42,8 @@ const I18N = {
     faq1A: '운동 에너지 보존식을 (√m₂·v₂, √m₁·v₁) 좌표로 그리면 반지름이 일정한 원이 됩니다. 각 충돌은 이 원 위에서 일정한 각도 θ = arctan(√(m₁/m₂))만큼 반사하는 것과 같아 전체 반사 횟수가 π/θ ≈ √(m₂/m₁)·π로 수렴합니다.',
     faq2Q: '수백만 번의 충돌을 어떻게 하나도 놓치지 않고 세나요?',
     faq2A: '매 프레임 이동 후 겹침을 검사하는 대신, 다음 벽 충돌 시각과 블록 충돌 시각을 해석적으로 계산하는 이벤트 기반(event-driven) 방식을 사용해 7자리(3,141,592회)까지 정확하게 셉니다.',
-    faq3Q: '7자리(10¹²)로 설정하면 왜 중간에 잠깐 속도가 느려 보이나요?',
-    faq3A: '3,141,592번의 충돌이 매우 짧은 순간에 몰려 있어 브라우저 화면이 멈추지 않도록 한 프레임당 최대 25만 건씩 분할 계산합니다.',
+    faq3Q: 'm₂ = 10¹²로 설정하면 왜 중간에 잠깐 속도가 느려 보이나요?',
+    faq3A: '수백만 번의 충돌이 매우 짧은 순간에 몰려 있어 브라우저 화면이 멈추지 않도록 한 프레임당 최대 25만 건씩 분할 계산합니다.',
   },
   en: {
     pageTitle: 'Pi Collision Simulator — Playground | hyuni.dev',
@@ -60,7 +56,7 @@ const I18N = {
     statusReady: 'Ready',
     statusRunning: 'Running',
     statusPaused: 'Paused',
-    statusDone: 'Done (π!)',
+    statusDone: 'Done',
     canvasAria: 'Pi elastic collision physics simulation canvas',
     splitLabel: 'Block / Wall',
     btnPlay: '▶ Start',
@@ -68,15 +64,11 @@ const I18N = {
     btnReset: '↺ Reset',
     toggleSound: '🔊 Sound',
     togglePhase: '📐 Phase Space',
-    digitsLabel: 'Target π Digits (Mass m₂ = 100ⁿ⁻¹)',
-    digitsAria: 'Target pi digits selector',
-    d1: '1 digit (1) → 3',
-    d2: '2 digits (100) → 31',
-    d3: '3 digits (10⁴) → 314',
-    d4: '4 digits (10⁶) → 3,141',
-    d5: '5 digits (10⁸) → 31,415',
-    d6: '6 digits (10¹⁰) → 314,159',
-    d7: '7 digits (10¹²) → 3,141,592',
+    massControlLabel: 'Large Block Mass (m₂)',
+    massInputAria: 'Enter large block mass',
+    massSliderAria: 'Logarithmic large block mass slider',
+    massPresetsAria: 'Quick mass presets',
+    btnApply: 'Apply',
     speedLabel: 'Playback Speed',
     speedAria: 'Speed presets',
     phaseTitle: 'Phase Space',
@@ -92,7 +84,7 @@ const I18N = {
     faq1A: 'Energy conservation forms a circle in scaled velocity coordinates (√m₂·v₂, √m₁·v₁). Each collision advances around the circle by angle θ = arctan(√(m₁/m₂)), yielding ≈ π/θ total collisions.',
     faq2Q: 'How are millions of collisions counted without missing any?',
     faq2A: 'Instead of stepping by fixed frames and checking overlaps, the engine solves exact analytical impact times for both wall and block collisions up to 7 digits (3,141,592 hits).',
-    faq3Q: 'Why does 7 digits (10¹²) slow down briefly at peak impact?',
+    faq3Q: 'Why does m₂ = 10¹² slow down briefly at peak impact?',
     faq3A: 'Millions of bounces cluster into a tiny instant. The loop caps work to 250,000 events per frame so the browser stays responsive while counting every single hit.',
   },
 };
@@ -117,14 +109,17 @@ const els = {
   resetBtn: document.getElementById('resetBtn'),
   soundToggle: document.getElementById('soundToggle'),
   phaseToggle: document.getElementById('phaseToggle'),
-  digitPresets: document.getElementById('digitPresets'),
+  massForm: document.getElementById('massForm'),
+  massInput: document.getElementById('massInput'),
+  massSlider: document.getElementById('massSlider'),
+  massPresets: document.getElementById('massPresets'),
   speedSlider: document.getElementById('speedSlider'),
   speedValue: document.getElementById('speedValue'),
   speedChips: document.getElementById('speedChips'),
 };
 
 const ctx = els.canvas.getContext('2d');
-const engine = new PiCollisionEngine({ digits: 4 });
+const engine = new PiCollisionEngine({ mass2: 10000 });
 
 let running = false;
 let speed = 1;
@@ -191,15 +186,17 @@ function syncCanvasSize() {
   return { w, h, dpr };
 }
 
-function formatMassRatio(digits) {
-  const preset = DIGIT_PRESETS.find((p) => p.digits === digits);
-  return `1 : ${preset ? preset.mass.toLocaleString() : '1'}`;
+function formatMassRatio(mass) {
+  const formatted = Number.isInteger(mass)
+    ? mass.toLocaleString()
+    : Number(mass.toFixed(2)).toLocaleString();
+  return `1 : ${formatted}`;
 }
 
 function updateHud() {
   els.collisionCount.textContent = engine.collisions.toLocaleString();
   els.collisionCount.classList.toggle('is-done', engine.done);
-  els.massRatioReadout.textContent = formatMassRatio(engine.digits);
+  els.massRatioReadout.textContent = formatMassRatio(engine.m2);
 
   let statusKey = 'statusReady';
   if (engine.done) statusKey = 'statusDone';
@@ -225,8 +222,15 @@ function updateHud() {
   els.speedChips.querySelectorAll('.pi-speed-chip').forEach((btn) => {
     btn.classList.toggle('active', Math.abs(Number(btn.dataset.speed) - speed) < 0.001);
   });
-  els.digitPresets.querySelectorAll('.pi-chip').forEach((btn) => {
-    btn.classList.toggle('active', Number(btn.dataset.digits) === engine.digits);
+
+  if (document.activeElement !== els.massInput) {
+    els.massInput.value = String(engine.m2);
+  }
+  els.massSlider.value = String(Math.round(Math.log10(engine.m2)));
+  els.massPresets.querySelectorAll('.pi-chip').forEach((btn) => {
+    const presetMass = Number(btn.dataset.mass);
+    const isMatch = Math.abs(presetMass - engine.m2) / Math.max(1, presetMass) < 1e-9;
+    btn.classList.toggle('active', isMatch);
   });
 }
 
@@ -419,8 +423,7 @@ function draw() {
   ctx.fill();
   ctx.stroke();
 
-  const preset = DIGIT_PRESETS.find((p) => p.digits === engine.digits);
-  const massText = preset ? preset.massLabel : String(engine.m2);
+  const massText = formatMassLabel(engine.m2);
   ctx.fillStyle = '#f8fafc';
   ctx.font = `700 ${Math.max(11, Math.round(Math.min(b2W * 0.24, 24 * dpr)))}px "JetBrains Mono", monospace`;
   ctx.textAlign = 'center';
@@ -526,7 +529,7 @@ function tick(now) {
 
 function togglePlay() {
   if (engine.done) {
-    resetSim(engine.digits);
+    resetSim(engine.m2);
   }
   if (running) {
     stopLoop();
@@ -539,19 +542,20 @@ function togglePlay() {
   rafId = requestAnimationFrame(tick);
 }
 
-function resetSim(digits = engine.digits) {
+function resetSim(mass2 = engine.m2) {
   stopLoop();
-  engine.reset(digits);
+  engine.reset(mass2);
   wallFlash = 0;
   boxFlash = 0;
   ripples = [];
+  els.massInput.value = String(engine.m2);
   updateHud();
   draw();
 }
 
 // Event bindings
 els.playBtn.addEventListener('click', togglePlay);
-els.resetBtn.addEventListener('click', () => resetSim(engine.digits));
+els.resetBtn.addEventListener('click', () => resetSim(engine.m2));
 
 els.soundToggle.addEventListener('click', () => {
   soundEnabled = !soundEnabled;
@@ -565,10 +569,25 @@ els.phaseToggle.addEventListener('click', () => {
   draw();
 });
 
-els.digitPresets.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-digits]');
+els.massForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  resetSim(clampMass(els.massInput.value));
+  els.massInput.blur();
+});
+
+els.massInput.addEventListener('change', () => {
+  resetSim(clampMass(els.massInput.value));
+});
+
+els.massSlider.addEventListener('input', () => {
+  const mass = Math.pow(10, Number(els.massSlider.value));
+  resetSim(mass);
+});
+
+els.massPresets.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-mass]');
   if (!btn) return;
-  resetSim(Number(btn.dataset.digits));
+  resetSim(Number(btn.dataset.mass));
 });
 
 els.speedSlider.addEventListener('input', () => {
@@ -593,7 +612,7 @@ window.addEventListener('keydown', (e) => {
     togglePlay();
   } else if (e.key.toLowerCase() === 'r') {
     e.preventDefault();
-    resetSim(engine.digits);
+    resetSim(engine.m2);
   }
 });
 
