@@ -99,9 +99,17 @@
             transform: scaleX(1);
         }
 
+        .project-card-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
         .project-icon {
-            font-size: 2.5rem;
-            margin-bottom: 4px;
+            font-size: 1.85rem;
+            line-height: 1;
+            margin-bottom: 0;
+            flex-shrink: 0;
             display: inline-block;
             width: fit-content;
             transition: transform 0.35s ease;
@@ -124,18 +132,6 @@
             color: var(--pg-text-muted);
             font-size: 0.98rem;
             line-height: 1.6;
-        }
-
-        .project-status {
-            margin-top: auto;
-            align-self: flex-start;
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            background: var(--pg-success-soft);
-            color: var(--pg-success);
-            border: 1px solid rgba(38, 224, 164, 0.28);
         }
 
         @media (max-width: 768px) {
@@ -169,17 +165,19 @@
 
         <main class="projects-grid">
             <a href="minesweeper/" class="project-card" id="minesweeper-link">
-                <span class="project-icon" aria-hidden="true">💣</span>
-                <h2 class="project-title" data-i18n="minesweeperTitle">Minesweeper</h2>
+                <div class="project-card-head">
+                    <span class="project-icon" aria-hidden="true">💣</span>
+                    <h2 class="project-title" data-i18n="minesweeperTitle">Minesweeper</h2>
+                </div>
                 <p class="project-desc" data-i18n="minesweeperDesc">The classic puzzle game of deduction and logic. Uncover safe squares and flag the mines!</p>
-                <span class="project-status" data-i18n="statusCompleted">Completed</span>
             </a>
 
             <a href="reverse/" class="project-card" id="reverse-link">
-                <span class="project-icon" aria-hidden="true">⏪</span>
-                <h2 class="project-title" data-i18n="reverseTitle">Reverse</h2>
+                <div class="project-card-head">
+                    <span class="project-icon" aria-hidden="true">⏪</span>
+                    <h2 class="project-title" data-i18n="reverseTitle">Reverse</h2>
+                </div>
                 <p class="project-desc" data-i18n="reverseDesc">REWIND audio recording &amp; reverse playback studio. Record your voice or upload audio files to play them backwards!</p>
-                <span class="project-status" data-i18n="statusCompleted">Completed</span>
             </a>
         </main>
     </div>
@@ -194,7 +192,6 @@
                 minesweeperDesc: '추리와 논리로 즐기는 클래식 퍼즐 게임. 안전한 칸을 열고 지뢰에 깃발을 꽂아보세요!',
                 reverseTitle: '역재생 스튜디오',
                 reverseDesc: 'REWIND 녹음 & 역재생 오디오 스튜디오. 목소리를 녹음하거나 오디오 파일을 올려 거꾸로 재생해 보세요!',
-                statusCompleted: '완료',
             },
             en: {
                 pageTitle: 'Playground Projects',
@@ -204,7 +201,6 @@
                 minesweeperDesc: 'The classic puzzle game of deduction and logic. Uncover safe squares and flag the mines!',
                 reverseTitle: 'Reverse',
                 reverseDesc: 'REWIND audio recording & reverse playback studio. Record your voice or upload audio files to play them backwards!',
-                statusCompleted: 'Completed',
             },
         });
     </script>

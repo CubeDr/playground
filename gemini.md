@@ -46,10 +46,11 @@ Whenever a new subproject folder is added to this workspace, update the `index.h
 6. **HTML Structure:** Ensure any new cards strictly follow the existing CSS structure and classes, with `data-i18n` attributes for KO/EN localization:
     ```html
     <a href="folder-name/" class="project-card" id="folder-name-link">
-        <span class="project-icon" aria-hidden="true">🚀</span>
-        <h2 class="project-title" data-i18n="folderNameTitle">Project Title</h2>
+        <div class="project-card-head">
+            <span class="project-icon" aria-hidden="true">🚀</span>
+            <h2 class="project-title" data-i18n="folderNameTitle">Project Title</h2>
+        </div>
         <p class="project-desc" data-i18n="folderNameDesc">Short description of the project.</p>
-        <span class="project-status" data-i18n="statusCompleted">Completed</span>
     </a>
     ```
 7. **Placement:** Append new project cards to the end of `<main class="projects-grid">`.
