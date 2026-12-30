@@ -76,6 +76,8 @@ export class AudioEngine {
       label: this.activeMicLabel || '',
       muted: Boolean(this.activeMicTrack && this.activeMicTrack.muted),
       readyState: this.activeMicTrack ? this.activeMicTrack.readyState : '',
+      ctxState: this.ctx ? this.ctx.state : '',
+      sampleRate: this.ctx ? this.ctx.sampleRate : 0,
     };
   }
 
@@ -127,7 +129,7 @@ export class AudioEngine {
     this.pcmTotalFrames += channels[0].length;
   }
 
-  async startRecording({ rawAudio = false, deviceId = '' } = {}) {
+  async startRecording({ rawAudio = true, deviceId = '' } = {}) {
     if (this.isRecording) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       const err = new Error('이 브라우저에서는 마이크 녹음을 지원하지 않습니다. HTTPS 또는 localhost 환경에서 실행해 주세요.');
@@ -143,21 +145,46 @@ export class AudioEngine {
 
     await this.ensureContext();
 
-    const audioConstraints = rawAudio
+    // Always disable echoCancellation during recording (playback is stopped).
+    // On Windows Chrome/Edge, echoCancellation:true activates WASAPI AEC/Communications
+    // processing which often outputs pure digital silence on headset/USB/interface mics.
+    const baseConstraints = rawAudio
       ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-      : { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
-    if (deviceId) {
-      audioConstraints.deviceId = { ideal: deviceId };
-    }
+      : { echoCancellation: false, noiseSuppression: true, autoGainControl: true };
 
     try {
-      try {
-        this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
-      } catch (constraintErr) {
-        if (constraintErr && (constraintErr.name === 'OverconstrainedError' || constraintErr.name === 'NotFoundError')) {
-          this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        } else {
-          throw constraintErr;
+      if (deviceId) {
+        try {
+          this.mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: { ...baseConstraints, deviceId: { exact: deviceId } },
+          });
+        } catch (constraintErr) {
+          if (constraintErr && (constraintErr.name === 'OverconstrainedError' || constraintErr.name === 'NotFoundError')) {
+            try {
+              this.mediaStream = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                  deviceId: { ideal: deviceId },
+                  echoCancellation: false,
+                  noiseSuppression: false,
+                  autoGainControl: false,
+                },
+              });
+            } catch {
+              this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            }
+          } else {
+            throw constraintErr;
+          }
+        }
+      } else {
+        try {
+          this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: baseConstraints });
+        } catch (constraintErr) {
+          if (constraintErr && (constraintErr.name === 'OverconstrainedError' || constraintErr.name === 'NotFoundError')) {
+            this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          } else {
+            throw constraintErr;
+          }
         }
       }
 
@@ -288,9 +315,16 @@ export class AudioEngine {
     }
 
     const sampleRate = this.ctx.sampleRate;
+    const ctxState = this.ctx.state;
     const channelCount = this.pcmChannelCount;
     const totalFrames = this.pcmTotalFrames;
     const chunks = this.pcmChunks;
+    const recorderMode = this.isWorkletRecorder ? 'worklet' : 'script';
+    const micLabel = this.activeMicLabel || '';
+    const muted = Boolean(this.activeMicTrack && this.activeMicTrack.muted);
+    const trackSettings = this.activeMicTrack && typeof this.activeMicTrack.getSettings === 'function'
+      ? this.activeMicTrack.getSettings()
+      : null;
 
     this.cleanupRecordingResources();
     this.pcmChunks = [];
@@ -314,7 +348,20 @@ export class AudioEngine {
       }
     }
 
-    return this.buildDecodedResult(originalBuffer);
+    const result = this.buildDecodedResult(originalBuffer);
+    result.diagnostics = {
+      micLabel,
+      ctxState,
+      sampleRate,
+      frames: totalFrames,
+      channels: channelCount,
+      rawPeak: result.rawPeak,
+      muted,
+      recorderMode,
+      echoCancellation: trackSettings ? trackSettings.echoCancellation : undefined,
+      trackSampleRate: trackSettings ? trackSettings.sampleRate : undefined,
+    };
+    return result;
   }
 
   buildDecodedResult(originalBuffer) {

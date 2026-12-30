@@ -69,7 +69,7 @@ const I18N = {
     micSelectAria: '마이크 입력 장치 선택',
     micDefault: '기본 마이크',
     micUnnamed: '마이크 #{num}',
-    errSilentRecording: '녹음은 완료되었지만 마이크 입력 소리가 감지되지 않았습니다. 다른 마이크를 선택하거나 기기 마이크 음소거·권한 설정을 확인해 주세요.',
+    errSilentRecording: '녹음은 완료되었지만 마이크 입력 소리가 감지되지 않았습니다. 다른 마이크를 선택하거나 Windows 소리 설정/독점 모드를 확인해 주세요. ({diag})',
     errMicMuted: '현재 선택된 마이크가 시스템에서 음소거(muted) 상태입니다. 다른 마이크를 선택하거나 음소거를 해제해 주세요.',
   },
   en: {
@@ -139,7 +139,7 @@ const I18N = {
     micSelectAria: 'Select microphone input',
     micDefault: 'Default Microphone',
     micUnnamed: 'Microphone #{num}',
-    errSilentRecording: 'Recording finished, but no microphone audio was detected. Try selecting another microphone or check your device mic/mute settings.',
+    errSilentRecording: 'Recording finished, but no microphone audio was detected. Try another microphone or check OS sound/exclusive-mode settings. ({diag})',
     errMicMuted: 'The selected microphone is muted by the system. Please unmute it or pick another microphone.',
   },
 };
@@ -201,7 +201,7 @@ const state = {
   activeTakeId: null,
   takeCounter: 0,
   displayMode: 'reverse', // 'reverse' | 'forward'
-  rawMic: false,
+  rawMic: true,
   isConverting: false,
   liveHistory: [],
   lastLivePushAt: 0,
@@ -790,7 +790,17 @@ async function toggleRecording() {
       if (decoded) {
         addTake(decoded);
         if (typeof decoded.rawPeak === 'number' && decoded.rawPeak < 0.0005) {
-          showAlertKey('errSilentRecording');
+          const d = decoded.diagnostics || {};
+          const diag = [
+            `mic=${d.micLabel || 'unknown'}`,
+            `ctx=${d.ctxState || '?'}`,
+            `sr=${d.sampleRate || 0}`,
+            `frames=${d.frames || 0}`,
+            `peak=${(d.rawPeak || 0).toFixed(5)}`,
+            `muted=${Boolean(d.muted)}`,
+            `mode=${d.recorderMode || '?'}`,
+          ].join(', ');
+          showAlertKey('errSilentRecording', { diag });
         }
       }
     } catch (err) {
