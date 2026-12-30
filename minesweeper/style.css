@@ -1,84 +1,344 @@
-body {
-  font-family: Arial, sans-serif;
-  background-color: #f4f4f4;
+.ms-shell {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px 20px 64px;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  height: 100vh;
-  margin: 0;
+  gap: 20px;
 }
 
-.game-container {
+.ms-heading {
   text-align: center;
-}
-
-.info {
   display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ms-title {
+  margin: 0;
+  font-family: var(--pg-font-display);
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: var(--pg-primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.ms-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--pg-text-muted);
+}
+
+/* Difficulty Toolbar */
+.ms-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ms-level-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--pg-surface);
+  border: 1px solid var(--pg-border);
+  color: var(--pg-text-muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ms-level-btn:hover {
+  color: var(--pg-text);
+  background: var(--pg-surface-hover);
+  border-color: var(--pg-border-strong);
+}
+
+.ms-level-btn.active {
+  background: var(--pg-primary-gradient);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.32);
+}
+
+.ms-level-size {
+  font-family: var(--pg-font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+/* Main Game Deck */
+.ms-deck {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+  background: linear-gradient(180deg, #161d2d 0%, #111622 100%);
+}
+
+/* LED HUD Bar */
+.ms-hud {
+  width: 100%;
+  min-width: 280px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--pg-radius-md);
+  background: var(--pg-bg-screen);
+  border: 1px solid var(--pg-border);
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.55);
+}
+
+.ms-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ms-stat-right {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.ms-stat-label {
+  font-family: var(--pg-font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--pg-text-dim);
+}
+
+.ms-stat-value {
+  font-family: var(--pg-font-mono);
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--pg-text);
+}
+
+#mines-left {
+  color: #ff8a95;
+}
+
+#time {
+  color: var(--pg-success);
+}
+
+.ms-restart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  background: var(--pg-surface);
+  border: 1px solid var(--pg-border-strong);
+  color: var(--pg-text);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+
+.ms-restart-btn:hover {
+  background: var(--pg-surface-hover);
+  border-color: rgba(99, 102, 241, 0.55);
+}
+
+.ms-restart-btn:active {
+  transform: translateY(1px);
+}
+
+.ms-restart-btn[data-state='won'] {
+  border-color: rgba(38, 224, 164, 0.55);
+  background: var(--pg-success-soft);
+  color: var(--pg-success);
+}
+
+.ms-restart-btn[data-state='lost'] {
+  border-color: rgba(255, 71, 87, 0.55);
+  background: var(--pg-danger-soft);
+  color: #ff9ba4;
+}
+
+.ms-restart-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+/* Non-blocking Result Banner */
+.ms-result-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: var(--pg-radius-sm);
+  font-size: 0.92rem;
+  font-weight: 600;
+  border: 1px solid var(--pg-border);
 }
 
-.time,
-.mines-left {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333;
-  padding: 5px;
+.ms-result-banner[hidden] {
+  display: none;
 }
 
-table {
-  border-collapse: collapse;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
-  background-color: #eee;
-  margin: auto;
-  /* 테이블을 중앙에 정렬 */
+.ms-result-banner.win {
+  background: var(--pg-success-soft);
+  border-color: rgba(38, 224, 164, 0.45);
+  color: #a9fbe0;
 }
 
-td {
-  width: 30px;
-  height: 30px;
-  border: 1px solid #ccc;
+.ms-result-banner.lose {
+  background: var(--pg-danger-soft);
+  border-color: rgba(255, 71, 87, 0.45);
+  color: #ffb8bf;
+}
+
+.ms-play-again-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ms-play-again-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Board Wrapper & Cells */
+.ms-board-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 8px;
+  border-radius: var(--pg-radius-md);
+  background: var(--pg-bg-screen);
+  border: 1px solid var(--pg-border);
+}
+
+#game-board {
+  border-collapse: separate;
+  border-spacing: 3px;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game-board td {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 6px;
   text-align: center;
   vertical-align: middle;
-  font-size: 20px;
+  font-family: var(--pg-font-mono);
+  font-size: 0.96rem;
+  font-weight: 700;
   cursor: pointer;
-  background-color: #ddd;
-  transition: background-color 0.3s;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
 }
 
-td.hidden {
-  background-color: #ddd;
+#game-board td.hidden {
+  background: #242f45;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
 }
 
-td.revealed {
-  background-color: #eee;
+#game-board td.hidden:hover {
+  background: #2f3d58;
+  border-color: rgba(129, 140, 248, 0.5);
 }
 
-td.flagged {
-  background-color: #ddd;
-  color: #f00;
+#game-board td.hidden:active {
+  transform: scale(0.95);
 }
 
-td.mine {
-  background-color: #f00;
+#game-board td.revealed {
+  background: #101623;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: none;
+  cursor: default;
 }
 
-.level {
-  margin-top: 20px;
+#game-board td.flagged {
+  background: rgba(255, 94, 58, 0.14);
+  border: 1px solid rgba(255, 94, 58, 0.45);
+  font-size: 1rem;
 }
 
-button {
-  padding: 10px 20px;
-  margin: 0 10px;
-  font-size: 16px;
-  cursor: pointer;
-  background-color: #4caf50;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  transition: background-color 0.3s;
+#game-board td.mine {
+  background: rgba(255, 71, 87, 0.24);
+  border: 1px solid rgba(255, 71, 87, 0.55);
+  font-size: 1rem;
 }
 
-button:hover {
-  background-color: #367c39;
+#game-board td.mine-hit {
+  background: #ff4757;
+  border-color: #ff9ba4;
+  box-shadow: 0 0 14px rgba(255, 71, 87, 0.65);
+}
+
+/* Number Colors optimized for dark surfaces */
+#game-board td.num-1 { color: #60a5fa; }
+#game-board td.num-2 { color: #34d399; }
+#game-board td.num-3 { color: #fb7185; }
+#game-board td.num-4 { color: #a78bfa; }
+#game-board td.num-5 { color: #fb923c; }
+#game-board td.num-6 { color: #2dd4bf; }
+#game-board td.num-7 { color: #f1f5f9; }
+#game-board td.num-8 { color: #94a3b8; }
+
+@media (max-width: 640px) {
+  .ms-shell {
+    padding: 24px 12px 48px;
+  }
+
+  .ms-deck {
+    padding: 14px;
+    width: 100%;
+  }
+
+  .ms-title {
+    font-size: 1.8rem;
+  }
+
+  .ms-hint {
+    font-size: 0.82rem;
+  }
+
+  .ms-stat-value {
+    font-size: 1.25rem;
+  }
+
+  #game-board td {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    font-size: 0.88rem;
+  }
 }

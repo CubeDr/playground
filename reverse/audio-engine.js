@@ -62,7 +62,9 @@ export class AudioEngine {
   async startRecording({ rawAudio = false } = {}) {
     if (this.isRecording) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error('이 브라우저에서는 마이크 녹음을 지원하지 않습니다. HTTPS 또는 localhost 환경에서 실행해 주세요.');
+      const err = new Error('이 브라우저에서는 마이크 녹음을 지원하지 않습니다. HTTPS 또는 localhost 환경에서 실행해 주세요.');
+      err.code = 'MIC_UNSUPPORTED';
+      throw err;
     }
 
     this.stopPlayback(false);
@@ -128,7 +130,9 @@ export class AudioEngine {
           cleanupStream();
 
           if (blob.size === 0) {
-            reject(new Error('녹음된 오디오 데이터가 없습니다.'));
+            const err = new Error('녹음된 오디오 데이터가 없습니다.');
+            err.code = 'EMPTY_RECORDING';
+            reject(err);
             return;
           }
 
@@ -142,7 +146,9 @@ export class AudioEngine {
 
       recorder.onerror = (event) => {
         cleanupStream();
-        reject(event.error || new Error('녹음 중 오류가 발생했습니다.'));
+        const err = event.error || new Error('녹음 중 오류가 발생했습니다.');
+        if (!err.code) err.code = 'RECORD_ERROR';
+        reject(err);
       };
 
       recorder.stop();

@@ -1,5 +1,146 @@
 import { AudioEngine } from './audio-engine.js';
 
+const pg = window.Playground;
+const I18N = {
+  ko: {
+    pageTitle: 'REWIND — 녹음 & 역재생 스튜디오',
+    brandSub: '녹음 & 역재생 오디오 스튜디오',
+    statusIdle: '대기 중',
+    statusRecording: '녹음 중',
+    statusReverse: '역재생 중',
+    statusForward: '원본 재생 중',
+    statusReady: '재생 준비 완료',
+    statusAnalyzing: '파일 분석 중...',
+    uploadTitle: '오디오 파일 불러오기 (MP3, WAV, M4A 등)',
+    uploadBtn: '파일 불러오기',
+    alertCloseAria: '알림 닫기',
+    dropHint: '오디오 파일을 여기에 놓아 역재생하기',
+    screenAria: '오디오 파형 디스플레이',
+    canvasAria: '녹음 파형 및 탐색 바',
+    emptyTakeName: '녹음을 시작하거나 오디오 파일을 올려주세요',
+    recordingTakeName: '마이크 입력을 녹음하고 있습니다...',
+    emptyTitleHtml: '아래 <strong>녹음</strong> 버튼을 눌러 목소리를 담아보세요',
+    emptyHint: '녹음이 끝나면 파형을 클릭해 원하는 지점부터 바로 역재생할 수 있습니다',
+    transportAria: '녹음 및 재생 컨트롤',
+    recStart: '녹음 시작',
+    recStop: '녹음 중지',
+    recConverting: '변환 중...',
+    playReverse: '역재생',
+    playOriginal: '원본 재생',
+    pause: '일시정지',
+    stopTitle: '정지 및 처음으로',
+    stopAria: '정지',
+    controlsAria: '속도 및 옵션 설정',
+    speedLabel: '재생 속도',
+    speedPresetsAria: '속도 프리셋',
+    loopTitle: '반복 재생 (L)',
+    loopBtn: '반복',
+    rawMicTitle: '노이즈/에코 제거를 꺼서 노래·악기 원음을 그대로 녹음합니다',
+    rawMicBtn: '원음 모드',
+    downloadRev: '역재생 WAV',
+    downloadOrig: '원본 WAV',
+    takesAria: '녹음 기록',
+    takesHeading: '녹음 목록',
+    challengeTip: '거꾸로 말하기 챌린지: ① 문장 녹음 → ② 역재생 듣기 → ③ 들리는 대로 녹음 → ④ 역재생으로 확인!',
+    takesEmpty: '아직 저장된 테이크가 없습니다. 녹음하면 이 목록에 자동으로 쌓여 여러 테이크를 비교할 수 있어요.',
+    takeDefaultName: '녹음 테이크 #{num}',
+    takeBtnRev: '◀ 역재생',
+    takeBtnFwd: '▶ 원본',
+    takeBtnWavTitle: '역재생 WAV 다운로드',
+    takeBtnDel: '삭제',
+    takeBtnDelTitle: '삭제',
+    shortcutRec: '<kbd>R</kbd> 녹음/중지',
+    shortcutSpace: '<kbd>Space</kbd> 역재생/정지',
+    shortcutFwd: '<kbd>F</kbd> 원본 재생',
+    shortcutLoop: '<kbd>L</kbd> 반복 토글',
+    privacyNote: '모든 오디오는 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.',
+    waveformRev: '◀◀ REVERSE WAVEFORM',
+    waveformFwd: '▶▶ ORIGINAL WAVEFORM',
+    errPlay: '오디오 재생 중 오류가 발생했습니다: {msg}',
+    errMicUnsupported: '이 브라우저에서는 마이크 녹음을 지원하지 않습니다. HTTPS 또는 localhost 환경에서 실행해 주세요.',
+    errEmptyRecording: '녹음된 오디오 데이터가 없습니다.',
+    errRecord: '녹음 중 오류가 발생했습니다.',
+    errMicStart: '마이크 녹음을 시작할 수 없습니다.',
+    errMicDenied: '마이크 접근 권한이 거부되었습니다. 브라우저 주소창의 사이트 설정에서 마이크 권한을 허용해 주세요.',
+    errMicNotFound: '연결된 마이크를 찾을 수 없습니다. 마이크가 정상 연결되어 있는지 확인해 주세요.',
+    errRecordProcess: '녹음 데이터를 처리하는 중 오류가 발생했습니다.',
+    errFileDuringRec: '녹음 중에는 파일을 불러올 수 없습니다. 먼저 녹음을 중지해 주세요.',
+    errFileDecode: '오디오 파일을 해석할 수 없습니다. MP3, WAV, M4A, OGG 등 브라우저가 지원하는 오디오 파일인지 확인해 주세요.',
+  },
+  en: {
+    pageTitle: 'REWIND — Record & Reverse Studio',
+    brandSub: 'Record & Reverse Audio Studio',
+    statusIdle: 'Idle',
+    statusRecording: 'Recording',
+    statusReverse: 'Playing Reverse',
+    statusForward: 'Playing Original',
+    statusReady: 'Ready to Play',
+    statusAnalyzing: 'Analyzing file...',
+    uploadTitle: 'Load audio file (MP3, WAV, M4A, etc.)',
+    uploadBtn: 'Load File',
+    alertCloseAria: 'Dismiss alert',
+    dropHint: 'Drop an audio file here to play it in reverse',
+    screenAria: 'Audio waveform display',
+    canvasAria: 'Recorded waveform and seek bar',
+    emptyTakeName: 'Start recording or drop an audio file',
+    recordingTakeName: 'Recording from microphone...',
+    emptyTitleHtml: 'Press <strong>Record</strong> below to capture your voice',
+    emptyHint: 'Click anywhere on the waveform after recording to jump and reverse-play',
+    transportAria: 'Recording and playback controls',
+    recStart: 'Record',
+    recStop: 'Stop Rec',
+    recConverting: 'Processing...',
+    playReverse: 'Reverse',
+    playOriginal: 'Original',
+    pause: 'Pause',
+    stopTitle: 'Stop and reset to start',
+    stopAria: 'Stop',
+    controlsAria: 'Speed and options',
+    speedLabel: 'Playback Speed',
+    speedPresetsAria: 'Speed presets',
+    loopTitle: 'Toggle loop playback (L)',
+    loopBtn: 'Loop',
+    rawMicTitle: 'Disable noise suppression and echo cancellation to capture raw vocals or instruments',
+    rawMicBtn: 'Raw Mic',
+    downloadRev: 'Reverse WAV',
+    downloadOrig: 'Original WAV',
+    takesAria: 'Recording history',
+    takesHeading: 'Takes',
+    challengeTip: 'Reverse speech challenge: ① Record a phrase → ② Listen in reverse → ③ Mimic it → ④ Play backwards to check!',
+    takesEmpty: 'No takes yet. Recordings appear here automatically so you can compare multiple takes.',
+    takeDefaultName: 'Take #{num}',
+    takeBtnRev: '◀ Reverse',
+    takeBtnFwd: '▶ Original',
+    takeBtnWavTitle: 'Download reverse WAV',
+    takeBtnDel: 'Delete',
+    takeBtnDelTitle: 'Delete',
+    shortcutRec: '<kbd>R</kbd> Record/Stop',
+    shortcutSpace: '<kbd>Space</kbd> Reverse/Pause',
+    shortcutFwd: '<kbd>F</kbd> Original',
+    shortcutLoop: '<kbd>L</kbd> Loop',
+    privacyNote: 'All audio is processed locally in your browser and never uploaded to a server.',
+    waveformRev: '◀◀ REVERSE WAVEFORM',
+    waveformFwd: '▶▶ ORIGINAL WAVEFORM',
+    errPlay: 'Playback error: {msg}',
+    errMicUnsupported: 'Microphone recording is not supported in this browser. Please use HTTPS or localhost.',
+    errEmptyRecording: 'No audio data was recorded.',
+    errRecord: 'An error occurred while recording.',
+    errMicStart: 'Could not start microphone recording.',
+    errMicDenied: 'Microphone permission was denied. Please allow microphone access in your browser site settings.',
+    errMicNotFound: 'No microphone was found. Please check that your microphone is connected.',
+    errRecordProcess: 'An error occurred while processing the recording.',
+    errFileDuringRec: 'Cannot load a file while recording. Please stop recording first.',
+    errFileDecode: 'Could not decode this audio file. Please verify it is a supported format (MP3, WAV, M4A, OGG, etc.).',
+  },
+};
+
+if (pg) {
+  pg.registerI18n(I18N);
+}
+
+const t = (key, vars) => (pg ? pg.t(key, vars) : key);
+const getLang = () => (pg ? pg.getLang() : 'ko');
+
 const engine = new AudioEngine();
 
 // DOM references
@@ -50,11 +191,15 @@ const state = {
   takeCounter: 0,
   displayMode: 'reverse', // 'reverse' | 'forward'
   rawMic: false,
+  isConverting: false,
   liveHistory: [],
   timeDomainBuf: null,
   rafId: null,
   canvasWidth: 600,
   canvasHeight: 176,
+  lastAlertKey: null,
+  lastAlertVars: null,
+  lastAlertRaw: null,
 };
 
 const ctx2d = els.waveformCanvas.getContext('2d');
@@ -69,24 +214,53 @@ function formatTime(sec) {
 }
 
 function formatClock(date) {
-  return date.toLocaleTimeString('ko-KR', {
+  const locale = getLang() === 'ko' ? 'ko-KR' : 'en-US';
+  return date.toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
   });
 }
 
+function getTakeDisplayName(take) {
+  if (take.customName) return take.customName;
+  return t('takeDefaultName', { num: take.takeNumber });
+}
+
 function getActiveTake() {
-  return state.takes.find((t) => t.id === state.activeTakeId) || null;
+  return state.takes.find((tItem) => tItem.id === state.activeTakeId) || null;
 }
 
 // Alert handling
-function showAlert(message) {
+function showAlertKey(key, vars = null) {
+  state.lastAlertKey = key;
+  state.lastAlertVars = vars;
+  state.lastAlertRaw = null;
+  els.alertMessage.textContent = t(key, vars);
+  els.alertBanner.hidden = false;
+}
+
+function showAlertRaw(message) {
+  state.lastAlertKey = null;
+  state.lastAlertVars = null;
+  state.lastAlertRaw = message;
   els.alertMessage.textContent = message;
   els.alertBanner.hidden = false;
 }
 
+function refreshAlert() {
+  if (els.alertBanner.hidden) return;
+  if (state.lastAlertKey) {
+    els.alertMessage.textContent = t(state.lastAlertKey, state.lastAlertVars);
+  } else if (state.lastAlertRaw) {
+    els.alertMessage.textContent = state.lastAlertRaw;
+  }
+}
+
 function hideAlert() {
+  state.lastAlertKey = null;
+  state.lastAlertVars = null;
+  state.lastAlertRaw = null;
   els.alertBanner.hidden = true;
 }
 
@@ -226,14 +400,13 @@ function drawWaveform() {
   ctx2d.save();
   ctx2d.font = '600 11px "JetBrains Mono", monospace';
   ctx2d.fillStyle = isRev ? 'rgba(255, 130, 102, 0.75)' : 'rgba(110, 240, 196, 0.75)';
-  ctx2d.fillText(isRev ? '◀◀ REVERSE WAVEFORM' : '▶▶ ORIGINAL WAVEFORM', 12, 20);
+  ctx2d.fillText(isRev ? t('waveformRev') : t('waveformFwd'), 12, 20);
   ctx2d.restore();
 }
 
 function drawRecordingWaveform(w, h, midY) {
   const maxAmp = h * 0.42;
 
-  // Scrolling bars from liveHistory
   const history = state.liveHistory;
   const barStep = 5;
   const barW = 3;
@@ -249,7 +422,6 @@ function drawRecordingWaveform(w, h, midY) {
     ctx2d.fill();
   }
 
-  // Live oscilloscope overlay
   state.timeDomainBuf = engine.getLiveTimeDomainData(state.timeDomainBuf);
   if (state.timeDomainBuf) {
     ctx2d.save();
@@ -277,77 +449,76 @@ function syncUI() {
   const rec = engine.isRecording;
   const playing = engine.isPlaying;
 
-  // Empty overlay & interactive cursor
   els.waveformEmpty.hidden = rec || hasTake;
   els.waveformWrap.classList.toggle('interactive', !rec && hasTake);
 
-  // Record button
   els.recordBtn.classList.toggle('recording', rec);
   els.recordBtn.setAttribute('aria-pressed', String(rec));
-  els.recordBtnText.textContent = rec ? '녹음 중지' : '녹음 시작';
+  els.recordBtnText.textContent = state.isConverting
+    ? t('recConverting')
+    : rec
+      ? t('recStop')
+      : t('recStart');
 
-  // Playback buttons disabled state
   els.reverseBtn.disabled = rec || !hasTake;
   els.forwardBtn.disabled = rec || !hasTake;
   els.stopBtn.disabled = rec || !hasTake;
   els.downloadRevBtn.disabled = rec || !hasTake;
   els.downloadOrigBtn.disabled = rec || !hasTake;
 
-  // Active play states
   const playingRev = playing && engine.playMode === 'reverse';
   const playingFwd = playing && engine.playMode === 'forward';
 
   els.reverseBtn.classList.toggle('active', playingRev);
   els.reverseBtn.querySelector('.icon-play').hidden = playingRev;
   els.reverseBtn.querySelector('.icon-pause').hidden = !playingRev;
-  els.reverseBtnText.textContent = playingRev ? '일시정지' : '역재생';
+  els.reverseBtnText.textContent = playingRev ? t('pause') : t('playReverse');
 
   els.forwardBtn.classList.toggle('active', playingFwd);
   els.forwardBtn.querySelector('.icon-play').hidden = playingFwd;
   els.forwardBtn.querySelector('.icon-pause').hidden = !playingFwd;
-  els.forwardBtnText.textContent = playingFwd ? '일시정지' : '원본 재생';
+  els.forwardBtnText.textContent = playingFwd ? t('pause') : t('playOriginal');
 
-  // Status pill, mode badge, reels
   if (rec) {
     els.statusPill.dataset.state = 'recording';
-    els.statusText.textContent = '녹음 중';
+    els.statusText.textContent = t('statusRecording');
     els.modeBadge.dataset.mode = 'recording';
     els.modeBadge.textContent = '● REC';
     els.reelGroup.dataset.spin = 'recording';
-    els.activeTakeName.textContent = '마이크 입력을 녹음하고 있습니다...';
+    els.activeTakeName.textContent = t('recordingTakeName');
     els.audioSpec.textContent = state.rawMic ? 'RAW MIC' : 'VOICE MIC';
   } else if (playingRev) {
     els.statusPill.dataset.state = 'reverse';
-    els.statusText.textContent = '역재생 중';
+    els.statusText.textContent = t('statusReverse');
     els.modeBadge.dataset.mode = 'reverse';
     els.modeBadge.textContent = '◀◀ REVERSE';
     els.reelGroup.dataset.spin = 'reverse';
   } else if (playingFwd) {
     els.statusPill.dataset.state = 'forward';
-    els.statusText.textContent = '원본 재생 중';
+    els.statusText.textContent = t('statusForward');
     els.modeBadge.dataset.mode = 'forward';
     els.modeBadge.textContent = '▶▶ ORIGINAL';
     els.reelGroup.dataset.spin = 'forward';
   } else if (hasTake) {
     els.statusPill.dataset.state = 'idle';
-    els.statusText.textContent = '재생 준비 완료';
+    els.statusText.textContent = t('statusReady');
     els.modeBadge.dataset.mode = state.displayMode;
     els.modeBadge.textContent = state.displayMode === 'reverse' ? '◀◀ REVERSE' : '▶▶ ORIGINAL';
     els.reelGroup.dataset.spin = 'idle';
   } else {
     els.statusPill.dataset.state = 'idle';
-    els.statusText.textContent = '대기 중';
+    els.statusText.textContent = t('statusIdle');
     els.modeBadge.dataset.mode = 'idle';
     els.modeBadge.textContent = 'READY';
     els.reelGroup.dataset.spin = 'idle';
-    els.activeTakeName.textContent = '녹음을 시작하거나 오디오 파일을 올려주세요';
+    els.activeTakeName.textContent = t('emptyTakeName');
     els.currentTime.textContent = '00:00.0';
     els.totalTime.textContent = '00:00.0';
     els.audioSpec.textContent = '-- kHz';
   }
 
   if (!rec && hasTake) {
-    els.activeTakeName.textContent = take.name;
+    els.activeTakeName.textContent = getTakeDisplayName(take);
     els.currentTime.textContent = formatTime(engine.getCurrentPosition());
     els.totalTime.textContent = formatTime(take.duration);
     els.audioSpec.textContent = `${(take.sampleRate / 1000).toFixed(1)} kHz · ${take.channels === 1 ? 'MONO' : 'STEREO'}`;
@@ -363,8 +534,7 @@ function renderTakesList() {
   if (state.takes.length === 0) {
     const emptyLi = document.createElement('li');
     emptyLi.className = 'takes-empty';
-    emptyLi.textContent =
-      '아직 저장된 테이크가 없습니다. 녹음하면 이 목록에 자동으로 쌓여 여러 테이크를 비교할 수 있어요.';
+    emptyLi.textContent = t('takesEmpty');
     els.takesList.appendChild(emptyLi);
     return;
   }
@@ -380,17 +550,17 @@ function renderTakesList() {
         <span class="take-index">#${displayNumber}</span>
         <div class="take-text">
           <div class="take-name"></div>
-          <div class="take-meta">${formatTime(take.duration)} · ${take.createdAt}</div>
+          <div class="take-meta">${formatTime(take.duration)} · ${formatClock(take.createdDate)}</div>
         </div>
       </div>
       <div class="take-actions">
-        <button type="button" class="take-btn rev" data-action="reverse">◀ 역재생</button>
-        <button type="button" class="take-btn fwd" data-action="forward">▶ 원본</button>
-        <button type="button" class="take-btn" data-action="download" title="역재생 WAV 다운로드">WAV</button>
-        <button type="button" class="take-btn del" data-action="delete" title="삭제">삭제</button>
+        <button type="button" class="take-btn rev" data-action="reverse">${t('takeBtnRev')}</button>
+        <button type="button" class="take-btn fwd" data-action="forward">${t('takeBtnFwd')}</button>
+        <button type="button" class="take-btn" data-action="download" title="${t('takeBtnWavTitle')}">WAV</button>
+        <button type="button" class="take-btn del" data-action="delete" title="${t('takeBtnDelTitle')}">${t('takeBtnDel')}</button>
       </div>
     `;
-    li.querySelector('.take-name').textContent = take.name;
+    li.querySelector('.take-name').textContent = getTakeDisplayName(take);
 
     li.addEventListener('click', (e) => {
       const actionBtn = e.target.closest('button[data-action]');
@@ -417,12 +587,13 @@ function renderTakesList() {
   });
 }
 
-function addTake(decoded, name) {
+function addTake(decoded, customName = null) {
   state.takeCounter += 1;
   const take = {
     id: `take-${Date.now()}-${state.takeCounter}`,
-    name: name || `녹음 테이크 #${state.takeCounter}`,
-    createdAt: formatClock(new Date()),
+    takeNumber: state.takeCounter,
+    customName,
+    createdDate: new Date(),
     ...decoded,
   };
   state.takes.unshift(take);
@@ -446,7 +617,7 @@ function selectTake(takeId, mode = 'reverse') {
 }
 
 function deleteTake(takeId) {
-  const idx = state.takes.findIndex((t) => t.id === takeId);
+  const idx = state.takes.findIndex((tItem) => tItem.id === takeId);
   if (idx === -1) return;
 
   if (state.activeTakeId === takeId) {
@@ -485,7 +656,7 @@ async function playTake(take, mode, offset = 0) {
     syncUI();
     startRenderLoop();
   } catch (err) {
-    showAlert(`오디오 재생 중 오류가 발생했습니다: ${err.message}`);
+    showAlertKey('errPlay', { msg: err.message });
     syncUI();
   }
 }
@@ -500,7 +671,6 @@ function togglePlayMode(mode) {
     return;
   }
 
-  // Resume from paused position if staying in same mode, else start at 0
   const resumeOffset =
     !engine.isPlaying && state.displayMode === mode && engine.pausedPosition > 0 && engine.pausedPosition < take.duration - 0.05
       ? engine.pausedPosition
@@ -523,26 +693,40 @@ async function toggleRecording() {
       syncUI();
       startRenderLoop();
     } catch (err) {
-      let msg = err.message || '마이크 녹음을 시작할 수 없습니다.';
-      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-        msg = '마이크 접근 권한이 거부되었습니다. 브라우저 주소창의 사이트 설정에서 마이크 권한을 허용해 주세요.';
+      if (err.code === 'MIC_UNSUPPORTED') {
+        showAlertKey('errMicUnsupported');
+      } else if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+        showAlertKey('errMicDenied');
       } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
-        msg = '연결된 마이크를 찾을 수 없습니다. 마이크가 정상 연결되어 있는지 확인해 주세요.';
+        showAlertKey('errMicNotFound');
+      } else if (err.message) {
+        showAlertRaw(err.message);
+      } else {
+        showAlertKey('errMicStart');
       }
-      showAlert(msg);
       syncUI();
     }
   } else {
+    state.isConverting = true;
     els.recordBtn.disabled = true;
-    els.recordBtnText.textContent = '변환 중...';
+    els.recordBtnText.textContent = t('recConverting');
     try {
       const decoded = await engine.stopRecording();
       if (decoded) {
         addTake(decoded);
       }
     } catch (err) {
-      showAlert(err.message || '녹음 데이터를 처리하는 중 오류가 발생했습니다.');
+      if (err.code === 'EMPTY_RECORDING') {
+        showAlertKey('errEmptyRecording');
+      } else if (err.code === 'RECORD_ERROR') {
+        showAlertKey('errRecord');
+      } else if (err.message) {
+        showAlertRaw(err.message);
+      } else {
+        showAlertKey('errRecordProcess');
+      }
     } finally {
+      state.isConverting = false;
       els.recordBtn.disabled = false;
       syncUI();
     }
@@ -556,7 +740,8 @@ function downloadTake(take, mode) {
   const blob = AudioEngine.encodeWav(buffer);
   const url = URL.createObjectURL(blob);
 
-  const safeBase = take.name.replace(/[^\w가-힣-]+/g, '_').replace(/^_+|_+$/g, '') || 'audio';
+  const displayName = getTakeDisplayName(take);
+  const safeBase = displayName.replace(/[^\w가-힣-]+/g, '_').replace(/^_+|_+$/g, '') || 'audio';
   const suffix = mode === 'reverse' ? 'reverse' : 'original';
 
   const a = document.createElement('a');
@@ -573,17 +758,17 @@ async function handleAudioFile(file) {
   if (!file) return;
   hideAlert();
   if (engine.isRecording) {
-    showAlert('녹음 중에는 파일을 불러올 수 없습니다. 먼저 녹음을 중지해 주세요.');
+    showAlertKey('errFileDuringRec');
     return;
   }
 
   try {
-    els.statusText.textContent = '파일 분석 중...';
+    els.statusText.textContent = t('statusAnalyzing');
     const decoded = await engine.decodeBlob(file);
     const cleanName = file.name.replace(/\.[^.]+$/, '');
     addTake(decoded, cleanName);
   } catch {
-    showAlert('오디오 파일을 해석할 수 없습니다. MP3, WAV, M4A, OGG 등 브라우저가 지원하는 오디오 파일인지 확인해 주세요.');
+    showAlertKey('errFileDecode');
     syncUI();
   }
 }
@@ -706,6 +891,13 @@ window.addEventListener('keydown', (e) => {
       syncUI();
     }
   }
+});
+
+// Language change listener
+window.addEventListener('playground:langchange', () => {
+  syncUI();
+  renderTakesList();
+  refreshAlert();
 });
 
 // Initial render

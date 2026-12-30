@@ -1,4 +1,53 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const pg = window.Playground;
+
+  if (pg) {
+    pg.registerI18n({
+      ko: {
+        pageTitle: '지뢰 찾기 — Playground',
+        title: '지뢰 찾기',
+        hint: '좌클릭: 열기 · 우클릭: 깃발 · 휠클릭: 주변 열기',
+        difficultyAriaLabel: '난이도 선택',
+        beginner: '초급',
+        intermediate: '중급',
+        advanced: '고급',
+        minesLabel: '남은 지뢰',
+        timeLabel: '시간',
+        restartTitle: '게임 다시 시작',
+        boardAriaLabel: '지뢰 찾기 보드',
+        statusReady: '준비',
+        statusPlaying: '진행 중',
+        statusWon: '승리!',
+        statusLost: '게임 오버',
+        playAgain: '다시 하기',
+        winMessage: '🎉 축하합니다! {time}초 만에 모든 지뢰를 피했습니다!',
+        loseMessage: '💥 지뢰를 밟았습니다! 다시 도전해 보세요.',
+      },
+      en: {
+        pageTitle: 'Minesweeper — Playground',
+        title: 'Minesweeper',
+        hint: 'Left-click: Reveal · Right-click: Flag · Middle-click: Chord',
+        difficultyAriaLabel: 'Difficulty',
+        beginner: 'Beginner',
+        intermediate: 'Intermediate',
+        advanced: 'Advanced',
+        minesLabel: 'MINES',
+        timeLabel: 'TIME',
+        restartTitle: 'Restart game',
+        boardAriaLabel: 'Minesweeper board',
+        statusReady: 'Ready',
+        statusPlaying: 'Playing',
+        statusWon: 'You Win!',
+        statusLost: 'Game Over',
+        playAgain: 'Play Again',
+        winMessage: '🎉 You win in {time} seconds!',
+        loseMessage: '💥 Game Over! You hit a mine.',
+      },
+    });
+  }
+
+  const t = (key, vars) => (pg ? pg.t(key, vars) : key);
+
   let board = [];
   let mines = 10;
   let minesLeft = mines;
@@ -6,22 +55,71 @@ document.addEventListener('DOMContentLoaded', () => {
   let timer;
   let isGameStarted = false;
   let isGameOver = false;
-  let width, height;
+  let gameState = 'ready'; // 'ready' | 'playing' | 'won' | 'lost'
+  let currentLevel = 'beginner';
+  let width = 9;
+  let height = 9;
 
   const boardElement = document.getElementById('game-board');
   const minesLeftElement = document.getElementById('mines-left');
   const timeElement = document.getElementById('time');
+  const restartBtn = document.getElementById('restart-btn');
+  const statusIcon = document.getElementById('status-icon');
+  const statusText = document.getElementById('status-text');
+  const resultBanner = document.getElementById('result-banner');
+  const resultMessage = document.getElementById('result-message');
+  const playAgainBtn = document.getElementById('play-again-btn');
 
-  // 난이도 수준 버튼
-  const beginnerBtn = document.getElementById('beginner');
-  const intermediateBtn = document.getElementById('intermediate');
-  const advancedBtn = document.getElementById('advanced');
+  const levelButtons = {
+    beginner: document.getElementById('beginner'),
+    intermediate: document.getElementById('intermediate'),
+    advanced: document.getElementById('advanced'),
+  };
 
-  beginnerBtn.addEventListener('click', () => startGame('beginner'));
-  intermediateBtn.addEventListener('click', () => startGame('intermediate'));
-  advancedBtn.addEventListener('click', () => startGame('advanced'));
+  Object.entries(levelButtons).forEach(([level, btn]) => {
+    btn.addEventListener('click', () => startGame(level));
+  });
+
+  restartBtn.addEventListener('click', () => startGame(currentLevel));
+  playAgainBtn.addEventListener('click', () => startGame(currentLevel));
+
+  function updateStatusUI() {
+    restartBtn.dataset.state = gameState;
+    if (gameState === 'ready') {
+      statusIcon.textContent = '🙂';
+      statusText.textContent = t('statusReady');
+      resultBanner.hidden = true;
+      resultBanner.className = 'ms-result-banner';
+    } else if (gameState === 'playing') {
+      statusIcon.textContent = '😎';
+      statusText.textContent = t('statusPlaying');
+      resultBanner.hidden = true;
+      resultBanner.className = 'ms-result-banner';
+    } else if (gameState === 'won') {
+      statusIcon.textContent = '🏆';
+      statusText.textContent = t('statusWon');
+      resultBanner.hidden = false;
+      resultBanner.className = 'ms-result-banner win';
+      resultMessage.textContent = t('winMessage', { time });
+    } else if (gameState === 'lost') {
+      statusIcon.textContent = '💥';
+      statusText.textContent = t('statusLost');
+      resultBanner.hidden = false;
+      resultBanner.className = 'ms-result-banner lose';
+      resultMessage.textContent = t('loseMessage');
+    }
+  }
+
+  window.addEventListener('playground:langchange', () => {
+    updateStatusUI();
+  });
 
   function startGame(level) {
+    currentLevel = level;
+    Object.entries(levelButtons).forEach(([key, btn]) => {
+      btn.classList.toggle('active', key === level);
+    });
+
     if (level === 'beginner') {
       width = 9;
       height = 9;
@@ -44,9 +142,11 @@ document.addEventListener('DOMContentLoaded', () => {
     time = 0;
     isGameStarted = false;
     isGameOver = false;
+    gameState = 'ready';
     board = [];
     minesLeftElement.textContent = String(minesLeft).padStart(3, '0');
     timeElement.textContent = String(time).padStart(3, '0');
+    updateStatusUI();
     createBoard();
   }
 
@@ -54,22 +154,20 @@ document.addEventListener('DOMContentLoaded', () => {
     boardElement.innerHTML = '';
     board = [];
 
-    // 빈 보드 생성
     for (let i = 0; i < height; i++) {
       const row = [];
       for (let j = 0; j < width; j++) {
-        const cell = {
+        row.push({
           isRevealed: false,
           isMine: false,
           isFlagged: false,
+          isHit: false,
           adjacentMines: 0,
-        };
-        row.push(cell);
+        });
       }
       board.push(row);
     }
 
-    // 지뢰 심기
     let minesPlanted = 0;
     while (minesPlanted < mines) {
       const x = Math.floor(Math.random() * height);
@@ -80,7 +178,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // 인접 지뢰 수 계산
     for (let i = 0; i < height; i++) {
       for (let j = 0; j < width; j++) {
         if (!board[i][j].isMine) {
@@ -89,11 +186,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // HTML 테이블 생성
     for (let i = 0; i < height; i++) {
       const rowElement = boardElement.insertRow();
       for (let j = 0; j < width; j++) {
         const cellElement = rowElement.insertCell();
+        cellElement.classList.add('hidden');
         cellElement.addEventListener('click', () => handleClick(i, j));
         cellElement.addEventListener('contextmenu', (e) => {
           e.preventDefault();
@@ -101,6 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         cellElement.addEventListener('mousedown', (e) => {
           if (e.button === 1) {
+            e.preventDefault();
             handleWheelClick(i, j);
           }
         });
@@ -120,16 +218,22 @@ document.addEventListener('DOMContentLoaded', () => {
     return count;
   }
 
-  function handleClick(x, y) {
-    if (isGameOver) return;
+  function beginPlayIfNeeded() {
     if (!isGameStarted) {
       startTimer();
       isGameStarted = true;
+      gameState = 'playing';
+      updateStatusUI();
     }
+  }
+
+  function handleClick(x, y) {
+    if (isGameOver) return;
+    beginPlayIfNeeded();
     const cell = board[x][y];
     if (cell.isRevealed || cell.isFlagged) return;
     if (cell.isMine) {
-      gameOver();
+      gameOver(x, y);
     } else {
       revealCell(x, y);
     }
@@ -137,10 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function handleRightClick(x, y) {
     if (isGameOver) return;
-    if (!isGameStarted) {
-      startTimer();
-      isGameStarted = true;
-    }
+    beginPlayIfNeeded();
     const cell = board[x][y];
     if (cell.isRevealed) return;
     if (!cell.isFlagged) {
@@ -167,7 +268,12 @@ document.addEventListener('DOMContentLoaded', () => {
       for (let i = x - 1; i <= x + 1; i++) {
         for (let j = y - 1; j <= y + 1; j++) {
           if (i >= 0 && i < height && j >= 0 && j < width) {
-            if (!board[i][j].isRevealed && !board[i][j].isFlagged) {
+            const neighbor = board[i][j];
+            if (!neighbor.isRevealed && !neighbor.isFlagged) {
+              if (neighbor.isMine) {
+                gameOver(i, j);
+                return;
+              }
               revealCell(i, j);
             }
           }
@@ -199,7 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cell.isRevealed || cell.isFlagged) return;
     cell.isRevealed = true;
     updateCellDisplay(x, y);
-    if (cell.adjacentMines === 0) {
+    if (!cell.isMine && cell.adjacentMines === 0) {
       for (let i = x - 1; i <= x + 1; i++) {
         for (let j = y - 1; j <= y + 1; j++) {
           if (i >= 0 && i < height && j >= 0 && j < width) {
@@ -208,28 +314,35 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     }
-    checkWinCondition();
+    if (!isGameOver) {
+      checkWinCondition();
+    }
   }
 
   function updateCellDisplay(x, y) {
     const cellElement = boardElement.rows[x].cells[y];
     const cell = board[x][y];
 
+    cellElement.className = '';
+    cellElement.textContent = '';
+
     if (cell.isFlagged) {
       cellElement.textContent = '🚩';
-      cellElement.classList.add('flagged');
+      cellElement.classList.add('hidden', 'flagged');
     } else if (cell.isRevealed) {
-      cellElement.classList.remove('hidden');
       cellElement.classList.add('revealed');
       if (cell.isMine) {
         cellElement.textContent = '💣';
         cellElement.classList.add('mine');
+        if (cell.isHit) {
+          cellElement.classList.add('mine-hit');
+        }
       } else if (cell.adjacentMines > 0) {
         cellElement.textContent = cell.adjacentMines;
+        cellElement.classList.add(`num-${cell.adjacentMines}`);
       }
     } else {
-      cellElement.textContent = '';
-      cellElement.classList.remove('flagged');
+      cellElement.classList.add('hidden');
     }
   }
 
@@ -241,17 +354,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 1000);
   }
 
-  function gameOver() {
+  function gameOver(hitX, hitY) {
     isGameOver = true;
+    gameState = 'lost';
     clearInterval(timer);
+    if (hitX !== undefined && hitY !== undefined) {
+      board[hitX][hitY].isHit = true;
+    }
     for (let i = 0; i < height; i++) {
       for (let j = 0; j < width; j++) {
         if (board[i][j].isMine) {
-          revealCell(i, j);
+          board[i][j].isRevealed = true;
+          updateCellDisplay(i, j);
         }
       }
     }
-    alert('Game Over! You hit a mine.');
+    updateStatusUI();
   }
 
   function checkWinCondition() {
@@ -271,11 +389,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (nonMineCells === revealedNonMineCells) {
       isGameOver = true;
+      gameState = 'won';
       clearInterval(timer);
-      alert(`You win in ${time} seconds!`);
+      updateStatusUI();
     }
   }
 
-  // 게임을 초보자 수준으로 초기화
   startGame('beginner');
 });

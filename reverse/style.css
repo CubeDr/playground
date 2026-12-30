@@ -1,15 +1,15 @@
 :root {
-  --bg: #0c0e13;
-  --bg-elevated: #141821;
-  --bg-screen: #090b10;
-  --surface: #1b202c;
-  --surface-hover: #242b3a;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  --bg: var(--pg-bg);
+  --bg-elevated: var(--pg-bg-elevated);
+  --bg-screen: var(--pg-bg-screen);
+  --surface: var(--pg-surface);
+  --surface-hover: var(--pg-surface-hover);
+  --border: var(--pg-border);
+  --border-strong: var(--pg-border-strong);
 
-  --text: #eef1f7;
-  --text-muted: #8b95a8;
-  --text-dim: #5d6678;
+  --text: var(--pg-text);
+  --text-muted: var(--pg-text-muted);
+  --text-dim: var(--pg-text-dim);
 
   /* Studio Accent Colors */
   --rev: #ff5e3a;
@@ -23,40 +23,15 @@
   --rec: #ff3b4e;
   --rec-glow: rgba(255, 59, 78, 0.42);
 
-  --radius-lg: 20px;
-  --radius-md: 14px;
-  --radius-sm: 10px;
+  --radius-lg: var(--pg-radius-lg);
+  --radius-md: var(--pg-radius-md);
+  --radius-sm: var(--pg-radius-sm);
 
-  --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--pg-font-sans);
+  --font-mono: var(--pg-font-mono);
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-}
-
-body {
-  background-image:
-    radial-gradient(circle at 18% 0%, rgba(255, 94, 58, 0.08), transparent 42%),
-    radial-gradient(circle at 86% 10%, rgba(38, 224, 164, 0.06), transparent 40%),
-    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
-}
-
-button {
+.app-shell button {
   font-family: inherit;
   color: inherit;
   cursor: pointer;
@@ -64,15 +39,15 @@ button {
   background: none;
 }
 
-button:disabled {
+.app-shell button:disabled {
   opacity: 0.38;
   cursor: not-allowed;
 }
 
 .app-shell {
-  max-width: 920px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 28px 20px 44px;
+  padding: 28px 20px 52px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -230,7 +205,7 @@ button:disabled {
 /* Main Deck Chassis */
 .deck {
   position: relative;
-  background: linear-gradient(180deg, #171c26 0%, #12161f 100%);
+  background: linear-gradient(180deg, #161d2d 0%, #111622 100%);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 20px;
@@ -1024,11 +999,25 @@ button:disabled {
   }
 
   .transport {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .playback-group {
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .btn-transport {
+    padding: 14px 10px;
+    font-size: 0.9rem;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .btn-icon {
+    width: 48px;
   }
 
   .btn-kbd {

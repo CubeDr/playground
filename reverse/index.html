@@ -4,14 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>REWIND — 녹음 &amp; 역재생 스튜디오</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff5e3a'/%3E%3Cstop offset='1' stop-color='%23ff2d55'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M15 9L7 16L15 23V9Z' fill='%23fff'/%3E%3Cpath d='M25 9L17 16L25 23V9Z' fill='%23fff' opacity='0.75'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/playground.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div id="pg-header" data-project="reverse" data-root="../"></div>
+  <script src="../shared/playground.js"></script>
+
   <div class="app-shell">
     <!-- Top Header -->
     <header class="topbar">
@@ -24,23 +29,23 @@
         </div>
         <div>
           <h1 class="brand-title">REWIND</h1>
-          <p class="brand-sub">녹음 &amp; 역재생 오디오 스튜디오</p>
+          <p class="brand-sub" data-i18n="brandSub">녹음 &amp; 역재생 오디오 스튜디오</p>
         </div>
       </div>
 
       <div class="topbar-actions">
         <div class="status-pill" id="statusPill" data-state="idle" role="status" aria-live="polite">
           <span class="status-dot"></span>
-          <span id="statusText">대기 중</span>
+          <span id="statusText" data-i18n="statusIdle">대기 중</span>
         </div>
 
-        <label class="btn-upload" for="fileInput" title="오디오 파일 불러오기 (MP3, WAV, M4A 등)">
+        <label class="btn-upload" for="fileInput" data-i18n-title="uploadTitle" title="오디오 파일 불러오기 (MP3, WAV, M4A 등)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="17 8 12 3 7 8" />
             <line x1="12" y1="3" x2="12" y2="15" />
           </svg>
-          <span>파일 불러오기</span>
+          <span data-i18n="uploadBtn">파일 불러오기</span>
           <input type="file" id="fileInput" accept="audio/*" hidden />
         </label>
       </div>
@@ -54,7 +59,7 @@
         <line x1="12" y1="16" x2="12.01" y2="16" />
       </svg>
       <span id="alertMessage"></span>
-      <button type="button" class="alert-close" id="alertClose" aria-label="알림 닫기">&times;</button>
+      <button type="button" class="alert-close" id="alertClose" data-i18n-aria-label="alertCloseAria" aria-label="알림 닫기">&times;</button>
     </div>
 
     <!-- Main Tape Deck -->
@@ -67,16 +72,16 @@
             <polyline points="17 8 12 3 7 8" />
             <line x1="12" y1="3" x2="12" y2="15" />
           </svg>
-          <p>오디오 파일을 여기에 놓아 역재생하기</p>
+          <p data-i18n="dropHint">오디오 파일을 여기에 놓아 역재생하기</p>
         </div>
       </div>
 
       <!-- OLED Display Screen -->
-      <section class="screen" aria-label="오디오 파형 디스플레이">
+      <section class="screen" data-i18n-aria-label="screenAria" aria-label="오디오 파형 디스플레이">
         <div class="screen-header">
           <div class="screen-meta">
             <span class="mode-badge" id="modeBadge" data-mode="idle">READY</span>
-            <span class="take-label" id="activeTakeName">녹음을 시작하거나 오디오 파일을 올려주세요</span>
+            <span class="take-label" id="activeTakeName" data-i18n="emptyTakeName">녹음을 시작하거나 오디오 파일을 올려주세요</span>
           </div>
 
           <div class="reel-group" id="reelGroup" data-spin="idle" aria-hidden="true">
@@ -105,10 +110,10 @@
         </div>
 
         <div class="waveform-wrap" id="waveformWrap">
-          <canvas id="waveformCanvas" aria-label="녹음 파형 및 탐색 바"></canvas>
+          <canvas id="waveformCanvas" data-i18n-aria-label="canvasAria" aria-label="녹음 파형 및 탐색 바"></canvas>
           <div class="waveform-empty" id="waveformEmpty">
-            <p class="empty-title">아래 <strong>녹음</strong> 버튼을 눌러 목소리를 담아보세요</p>
-            <p class="empty-hint">녹음이 끝나면 파형을 클릭해 원하는 지점부터 바로 역재생할 수 있습니다</p>
+            <p class="empty-title" data-i18n-html="emptyTitleHtml">아래 <strong>녹음</strong> 버튼을 눌러 목소리를 담아보세요</p>
+            <p class="empty-hint" data-i18n="emptyHint">녹음이 끝나면 파형을 클릭해 원하는 지점부터 바로 역재생할 수 있습니다</p>
           </div>
         </div>
 
@@ -122,10 +127,10 @@
       </section>
 
       <!-- Primary Transport Controls -->
-      <section class="transport" aria-label="녹음 및 재생 컨트롤">
+      <section class="transport" data-i18n-aria-label="transportAria" aria-label="녹음 및 재생 컨트롤">
         <button type="button" class="btn-record" id="recordBtn" aria-pressed="false">
           <span class="rec-indicator" aria-hidden="true"></span>
-          <span class="btn-main-text" id="recordBtnText">녹음 시작</span>
+          <span class="btn-main-text" id="recordBtnText" data-i18n="recStart">녹음 시작</span>
           <span class="btn-kbd">R</span>
         </button>
 
@@ -139,7 +144,7 @@
               <rect x="6" y="5" width="4" height="14" rx="1" />
               <rect x="14" y="5" width="4" height="14" rx="1" />
             </svg>
-            <span id="reverseBtnText">역재생</span>
+            <span id="reverseBtnText" data-i18n="playReverse">역재생</span>
             <span class="btn-kbd">Space</span>
           </button>
 
@@ -151,11 +156,11 @@
               <rect x="6" y="5" width="4" height="14" rx="1" />
               <rect x="14" y="5" width="4" height="14" rx="1" />
             </svg>
-            <span id="forwardBtnText">원본 재생</span>
+            <span id="forwardBtnText" data-i18n="playOriginal">원본 재생</span>
             <span class="btn-kbd">F</span>
           </button>
 
-          <button type="button" class="btn-icon" id="stopBtn" disabled title="정지 및 처음으로" aria-label="정지">
+          <button type="button" class="btn-icon" id="stopBtn" disabled data-i18n-title="stopTitle" data-i18n-aria-label="stopAria" title="정지 및 처음으로" aria-label="정지">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <rect x="6" y="6" width="12" height="12" rx="2" />
             </svg>
@@ -164,15 +169,15 @@
       </section>
 
       <!-- Fine Controls Bar -->
-      <section class="controls-bar" aria-label="속도 및 옵션 설정">
+      <section class="controls-bar" data-i18n-aria-label="controlsAria" aria-label="속도 및 옵션 설정">
         <div class="control-block speed-block">
           <div class="control-head">
-            <label for="speedSlider" class="control-label">재생 속도</label>
+            <label for="speedSlider" class="control-label" data-i18n="speedLabel">재생 속도</label>
             <span class="speed-value" id="speedValue">1.00x</span>
           </div>
           <div class="speed-row">
             <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.05" value="1.0" />
-            <div class="speed-presets" role="group" aria-label="속도 프리셋">
+            <div class="speed-presets" role="group" data-i18n-aria-label="speedPresetsAria" aria-label="속도 프리셋">
               <button type="button" class="chip" data-speed="0.5">0.5x</button>
               <button type="button" class="chip" data-speed="0.75">0.75x</button>
               <button type="button" class="chip active" data-speed="1">1x</button>
@@ -183,23 +188,23 @@
         </div>
 
         <div class="control-block toggles-block">
-          <button type="button" class="toggle-pill" id="loopToggle" aria-pressed="false" title="반복 재생 (L)">
+          <button type="button" class="toggle-pill" id="loopToggle" aria-pressed="false" data-i18n-title="loopTitle" title="반복 재생 (L)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="17 1 21 5 17 9" />
               <path d="M3 11V9a4 4 0 0 1 4-4h14" />
               <polyline points="7 23 3 19 7 15" />
               <path d="M21 13v2a4 4 0 0 1-4 4H3" />
             </svg>
-            <span>반복</span>
+            <span data-i18n="loopBtn">반복</span>
           </button>
 
-          <button type="button" class="toggle-pill" id="rawMicToggle" aria-pressed="false" title="노이즈/에코 제거를 꺼서 노래·악기 원음을 그대로 녹음합니다">
+          <button type="button" class="toggle-pill" id="rawMicToggle" aria-pressed="false" data-i18n-title="rawMicTitle" title="노이즈/에코 제거를 꺼서 노래·악기 원음을 그대로 녹음합니다">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
               <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
               <line x1="12" y1="19" x2="12" y2="23" />
             </svg>
-            <span>원음 모드</span>
+            <span data-i18n="rawMicBtn">원음 모드</span>
           </button>
         </div>
 
@@ -210,7 +215,7 @@
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span>역재생 WAV</span>
+            <span data-i18n="downloadRev">역재생 WAV</span>
           </button>
           <button type="button" class="btn-export" id="downloadOrigBtn" disabled>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -218,27 +223,27 @@
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span>원본 WAV</span>
+            <span data-i18n="downloadOrig">원본 WAV</span>
           </button>
         </div>
       </section>
     </main>
 
     <!-- Takes History & Reverse Challenge Panel -->
-    <section class="takes-section" aria-label="녹음 기록">
+    <section class="takes-section" data-i18n-aria-label="takesAria" aria-label="녹음 기록">
       <div class="takes-header">
         <div class="takes-title-wrap">
-          <h2>녹음 목록</h2>
+          <h2 data-i18n="takesHeading">녹음 목록</h2>
           <span class="takes-count" id="takesCount">0</span>
         </div>
         <p class="challenge-tip">
           <span class="tip-badge">TIP</span>
-          거꾸로 말하기 챌린지: ① 문장 녹음 → ② 역재생 듣기 → ③ 들리는 대로 녹음 → ④ 역재생으로 확인!
+          <span data-i18n="challengeTip">거꾸로 말하기 챌린지: ① 문장 녹음 → ② 역재생 듣기 → ③ 들리는 대로 녹음 → ④ 역재생으로 확인!</span>
         </p>
       </div>
 
       <ul class="takes-list" id="takesList">
-        <li class="takes-empty" id="takesEmpty">
+        <li class="takes-empty" id="takesEmpty" data-i18n="takesEmpty">
           아직 저장된 테이크가 없습니다. 녹음하면 이 목록에 자동으로 쌓여 여러 테이크를 비교할 수 있어요.
         </li>
       </ul>
@@ -246,12 +251,12 @@
 
     <footer class="footer">
       <div class="shortcuts">
-        <span><kbd>R</kbd> 녹음/중지</span>
-        <span><kbd>Space</kbd> 역재생/정지</span>
-        <span><kbd>F</kbd> 원본 재생</span>
-        <span><kbd>L</kbd> 반복 토글</span>
+        <span data-i18n-html="shortcutRec"><kbd>R</kbd> 녹음/중지</span>
+        <span data-i18n-html="shortcutSpace"><kbd>Space</kbd> 역재생/정지</span>
+        <span data-i18n-html="shortcutFwd"><kbd>F</kbd> 원본 재생</span>
+        <span data-i18n-html="shortcutLoop"><kbd>L</kbd> 반복 토글</span>
       </div>
-      <span class="privacy-note">모든 오디오는 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.</span>
+      <span class="privacy-note" data-i18n="privacyNote">모든 오디오는 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.</span>
     </footer>
   </div>
 

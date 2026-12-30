@@ -12,6 +12,17 @@ This repository deploys automatically to `playground.hyuni.dev` via GitHub Pages
 
 ---
 
+## Shared Theme, Header & Language Rules
+
+All projects in this repository must share the unified dark studio theme, sticky navigation header, and `KO`/`EN` language switcher:
+
+1. **Shared assets:** Load `../shared/playground.css` (or `shared/playground.css` at root) before project-specific CSS, and include the Google/CDN fonts (`Pretendard Variable`, `Outfit`, `JetBrains Mono`).
+2. **Unified header:** Place `<div id="pg-header" data-project="<id>" data-root="../"></div>` followed by `<script src="../shared/playground.js"></script>` at the top of `<body>`. Add every new subproject to the `PROJECTS` array in `shared/playground.js`.
+3. **Theme tokens:** Use `--pg-*` CSS custom properties from `shared/playground.css` for backgrounds, surfaces, borders, text, radii, and fonts. Scope project resets so they do not override `.pg-header` styles.
+4. **Language support (KO/EN):** Register project translations via `window.Playground.registerI18n({ ko: {...}, en: {...} })`, mark static elements with `data-i18n*` attributes, and listen to the `playground:langchange` event for dynamic UI updates.
+
+---
+
 # Update Playground Index
 
 This file contains instructions for the AI assistant to maintain the `index.html` file.
@@ -24,22 +35,22 @@ This file contains instructions for the AI assistant to maintain the `index.html
 Whenever a new subproject folder is added to this workspace, update the `index.html` file to include a link to the new project by following these steps:
 
 1. **Scan for Projects:** List the directories in the root of the workspace.
-2. **Filter:** Ignore any hidden directories (like `.git`, `.vscode`, `.gemini`) or dependency folders (like `node_modules`).
+2. **Filter:** Ignore any hidden directories (like `.git`, `.vscode`, `.gemini`), dependency folders (like `node_modules`), and the `shared` assets directory.
 3. **Compare with Index:** Check the `<main class="projects-grid">` section of `index.html` to see which projects already have cards.
 4. **Add Missing Cards:** For every valid project folder that is missing from the `index.html`, create a new HTML card block.
-5. **Content Generation:** 
+5. **Content Generation:**
     - **URL:** Use the exact folder name followed by a slash (e.g., `href="folder-name/"`).
     - **Title:** Derive a clean title from the folder name (e.g., capitalize words, replace hyphens with spaces).
     - **Description:** If the folder contains a `README.md`, read it to summarize a short description. If not, generate a relevant or generic one-sentence description.
     - **Icon:** Pick a relevant emoji for the `<span class="project-icon">` element based on the project's name.
-6. **HTML Structure:** Ensure any new cards strictly follow the existing CSS structure and classes:
+6. **HTML Structure:** Ensure any new cards strictly follow the existing CSS structure and classes, with `data-i18n` attributes for KO/EN localization:
     ```html
-    <a href="folder-name/" class="project-card">
-        <span class="project-icon">🚀</span>
-        <h2 class="project-title">Project Title</h2>
-        <p class="project-desc">Short description of the project.</p>
-        <span class="project-status">Completed</span>
+    <a href="folder-name/" class="project-card" id="folder-name-link">
+        <span class="project-icon" aria-hidden="true">🚀</span>
+        <h2 class="project-title" data-i18n="folderNameTitle">Project Title</h2>
+        <p class="project-desc" data-i18n="folderNameDesc">Short description of the project.</p>
+        <span class="project-status" data-i18n="statusCompleted">Completed</span>
     </a>
     ```
-7. **Placement:** Insert new project cards *before* the generic "More Coming Soon" placeholder card, ensuring the placeholder stays at the end of the grid.
+7. **Placement:** Append new project cards to the end of `<main class="projects-grid">`.
 8. **Preservation:** Do not alter the overarching design, CSS, header, or existing project cards.

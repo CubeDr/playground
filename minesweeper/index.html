@@ -5,31 +5,77 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Minesweeper</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/playground.css" />
   <link rel="stylesheet" href="style.css" />
 
   <meta property="og:title" content="지뢰 찾기 게임" />
   <meta property="og:description" content="제미나이 2.0으로 만든 지뢰 찾기 게임" />
   <meta property="og:image" content="https://lh3.googleusercontent.com/d/1zstoiuZNE3vY_m1ySic0ZOa2aGQmKUXJ" />
-  <meta property="og:url" content="https:///playground.hyuni.dev/minesweeper" />
+  <meta property="og:url" content="https://playground.hyuni.dev/minesweeper/" />
   <meta property="og:type" content="website" />
 
   <link rel="icon" href="favicon.png" />
 </head>
 
 <body>
-  <div class="game-container">
-    <h1>Minesweeper</h1>
-    <div class="info">
-      <div class="time" id="time">000</div>
-      <div class="mines-left" id="mines-left">010</div>
-    </div>
-    <table id="game-board"></table>
-    <div class="level">
-      <button id="beginner">Beginner</button>
-      <button id="intermediate">Intermediate</button>
-      <button id="advanced">Advanced</button>
-    </div>
-  </div>
+  <div id="pg-header" data-project="minesweeper" data-root="../"></div>
+  <script src="../shared/playground.js"></script>
+
+  <main class="ms-shell">
+    <section class="ms-heading">
+      <h1 class="ms-title" data-i18n="title">Minesweeper</h1>
+      <p class="ms-hint" data-i18n="hint">Left-click: Reveal · Right-click: Flag · Middle-click: Chord</p>
+    </section>
+
+    <section class="ms-toolbar" data-i18n-aria-label="difficultyAriaLabel" aria-label="Difficulty">
+      <button type="button" class="ms-level-btn active" id="beginner" data-level="beginner">
+        <span data-i18n="beginner">Beginner</span>
+        <span class="ms-level-size">9×9</span>
+      </button>
+      <button type="button" class="ms-level-btn" id="intermediate" data-level="intermediate">
+        <span data-i18n="intermediate">Intermediate</span>
+        <span class="ms-level-size">16×16</span>
+      </button>
+      <button type="button" class="ms-level-btn" id="advanced" data-level="advanced">
+        <span data-i18n="advanced">Advanced</span>
+        <span class="ms-level-size">30×16</span>
+      </button>
+    </section>
+
+    <section class="ms-deck pg-surface-card">
+      <div class="ms-hud">
+        <div class="ms-stat">
+          <span class="ms-stat-label" data-i18n="minesLabel">MINES</span>
+          <span class="ms-stat-value" id="mines-left">010</span>
+        </div>
+
+        <button type="button" class="ms-restart-btn" id="restart-btn" data-state="ready" data-i18n-title="restartTitle" title="Restart game">
+          <span class="ms-restart-icon" id="status-icon" aria-hidden="true">🙂</span>
+          <span id="status-text" data-i18n="statusReady">Ready</span>
+        </button>
+
+        <div class="ms-stat ms-stat-right">
+          <span class="ms-stat-label" data-i18n="timeLabel">TIME</span>
+          <span class="ms-stat-value" id="time">000</span>
+        </div>
+      </div>
+
+      <div class="ms-result-banner" id="result-banner" hidden role="status" aria-live="polite">
+        <span id="result-message"></span>
+        <button type="button" class="ms-play-again-btn" id="play-again-btn" data-i18n="playAgain">Play Again</button>
+      </div>
+
+      <div class="ms-board-wrap">
+        <table id="game-board" data-i18n-aria-label="boardAriaLabel" aria-label="Minesweeper board"></table>
+      </div>
+    </section>
+  </main>
+
   <script src="script.js"></script>
 </body>
 

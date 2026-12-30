@@ -4,82 +4,75 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Playground Projects</title>
-    <meta name="description" content="A collection of subprojects including Minesweeper.">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Crect x='7' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='18' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='7' y='18' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='18' y='18' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E">
+    <meta name="description" content="A collection of interactive web experiments and games including Minesweeper and Reverse Audio Studio.">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="shared/playground.css">
     <style>
-        :root {
-            --bg-color: #0f172a;
-            --text-color: #f8fafc;
-            --card-bg: rgba(30, 41, 59, 0.7);
-            --card-hover: rgba(51, 65, 85, 0.9);
-            --primary-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
-            --secondary-gradient: linear-gradient(135deg, #10b981, #059669);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Outfit', sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            min-height: 100vh;
+        .home-shell {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 56px 20px 72px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 4rem 2rem;
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
-            background-attachment: fixed;
         }
 
-        header {
+        .hero {
             text-align: center;
-            margin-bottom: 4rem;
+            margin-bottom: 48px;
+            max-width: 640px;
         }
 
-        h1 {
-            font-size: 3.5rem;
+        .hero h1 {
+            font-family: var(--pg-font-display);
+            font-size: 3.4rem;
             font-weight: 800;
-            margin-bottom: 1rem;
-            background: var(--primary-gradient);
+            margin: 0 0 14px;
+            background: var(--pg-primary-gradient);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
         }
 
-        p.subtitle {
-            font-size: 1.2rem;
-            color: #94a3b8;
-            font-weight: 300;
+        .hero-subtitle {
+            margin: 0;
+            font-size: 1.15rem;
+            color: var(--pg-text-muted);
+            font-weight: 400;
+            line-height: 1.6;
         }
 
         .projects-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
+            gap: 24px;
             width: 100%;
-            max-width: 1200px;
         }
 
         .project-card {
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 2rem;
+            background: var(--pg-card-bg);
+            border-radius: var(--pg-radius-lg);
+            padding: 28px;
             text-decoration: none;
-            color: var(--text-color);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--pg-text);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            border: 1px solid var(--pg-border);
             backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             position: relative;
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            gap: 1rem;
+            gap: 14px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
 
         .project-card::before {
@@ -89,17 +82,17 @@
             left: 0;
             width: 100%;
             height: 4px;
-            background: var(--primary-gradient);
+            background: var(--pg-primary-gradient);
             transform: scaleX(0);
             transform-origin: left;
-            transition: transform 0.4s ease;
+            transition: transform 0.35s ease;
         }
 
         .project-card:hover {
-            transform: translateY(-10px);
-            background: var(--card-hover);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-6px);
+            background: var(--pg-card-hover);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.38);
+            border-color: var(--pg-border-strong);
         }
 
         .project-card:hover::before {
@@ -108,9 +101,10 @@
 
         .project-icon {
             font-size: 2.5rem;
-            margin-bottom: 0.5rem;
+            margin-bottom: 4px;
             display: inline-block;
-            transition: transform 0.4s ease;
+            width: fit-content;
+            transition: transform 0.35s ease;
         }
 
         .project-card:hover .project-icon {
@@ -118,72 +112,101 @@
         }
 
         .project-title {
+            margin: 0;
+            font-family: var(--pg-font-display);
             font-size: 1.5rem;
-            font-weight: 600;
+            font-weight: 700;
+            letter-spacing: -0.01em;
         }
 
         .project-desc {
-            color: #94a3b8;
-            font-size: 1rem;
-            line-height: 1.5;
-            font-weight: 300;
+            margin: 0;
+            color: var(--pg-text-muted);
+            font-size: 0.98rem;
+            line-height: 1.6;
         }
 
         .project-status {
             margin-top: auto;
             align-self: flex-start;
-            padding: 0.4rem 1rem;
-            border-radius: 99px;
-            font-size: 0.85rem;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
             font-weight: 600;
-            background: rgba(16, 185, 129, 0.1);
-            color: #34d399;
-            border: 1px solid rgba(16, 185, 129, 0.2);
-        }
-
-        .project-card.upcoming .project-status {
-            background: rgba(245, 158, 11, 0.1);
-            color: #fbbf24;
-            border-color: rgba(245, 158, 11, 0.2);
+            background: var(--pg-success-soft);
+            color: var(--pg-success);
+            border: 1px solid rgba(38, 224, 164, 0.28);
         }
 
         @media (max-width: 768px) {
-            h1 {
-                font-size: 2.5rem;
+            .home-shell {
+                padding: 36px 16px 56px;
             }
-            body {
-                padding: 2rem 1rem;
+
+            .hero {
+                margin-bottom: 32px;
+            }
+
+            .hero h1 {
+                font-size: 2.4rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
             }
         }
     </style>
 </head>
 <body>
-    <header>
-        <h1>Playground Projects</h1>
-        <p class="subtitle">A collection of interactive web experiments and games</p>
-    </header>
+    <div id="pg-header" data-project="home" data-root=""></div>
+    <script src="shared/playground.js"></script>
 
-    <main class="projects-grid">
-        <a href="minesweeper/" class="project-card" id="minesweeper-link">
-            <span class="project-icon">💣</span>
-            <h2 class="project-title">Minesweeper</h2>
-            <p class="project-desc">The classic puzzle game of deduction and logic. Uncover safe squares and flag the mines!</p>
-            <span class="project-status">Completed</span>
-        </a>
+    <div class="home-shell">
+        <header class="hero">
+            <h1 data-i18n="heroTitle">Playground Projects</h1>
+            <p class="hero-subtitle" data-i18n="heroSubtitle">A collection of interactive web experiments and games</p>
+        </header>
 
-        <a href="reverse/" class="project-card">
-            <span class="project-icon">⏪</span>
-            <h2 class="project-title">Reverse</h2>
-            <p class="project-desc">REWIND audio recording &amp; reverse playback studio. Record your voice or upload audio files to play them backwards!</p>
-            <span class="project-status">Completed</span>
-        </a>
-        
-        <div class="project-card upcoming">
-            <span class="project-icon">🚀</span>
-            <h2 class="project-title">More Coming Soon</h2>
-            <p class="project-desc">Stay tuned for more exciting projects and interactive experiments.</p>
-            <span class="project-status">In Progress</span>
-        </div>
-    </main>
+        <main class="projects-grid">
+            <a href="minesweeper/" class="project-card" id="minesweeper-link">
+                <span class="project-icon" aria-hidden="true">💣</span>
+                <h2 class="project-title" data-i18n="minesweeperTitle">Minesweeper</h2>
+                <p class="project-desc" data-i18n="minesweeperDesc">The classic puzzle game of deduction and logic. Uncover safe squares and flag the mines!</p>
+                <span class="project-status" data-i18n="statusCompleted">Completed</span>
+            </a>
+
+            <a href="reverse/" class="project-card" id="reverse-link">
+                <span class="project-icon" aria-hidden="true">⏪</span>
+                <h2 class="project-title" data-i18n="reverseTitle">Reverse</h2>
+                <p class="project-desc" data-i18n="reverseDesc">REWIND audio recording &amp; reverse playback studio. Record your voice or upload audio files to play them backwards!</p>
+                <span class="project-status" data-i18n="statusCompleted">Completed</span>
+            </a>
+        </main>
+    </div>
+
+    <script>
+        window.Playground.registerI18n({
+            ko: {
+                pageTitle: 'Playground 프로젝트',
+                heroTitle: 'Playground Projects',
+                heroSubtitle: '다양한 인터랙티브 웹 실험과 게임을 모아둔 공간입니다',
+                minesweeperTitle: '지뢰 찾기',
+                minesweeperDesc: '추리와 논리로 즐기는 클래식 퍼즐 게임. 안전한 칸을 열고 지뢰에 깃발을 꽂아보세요!',
+                reverseTitle: '역재생 스튜디오',
+                reverseDesc: 'REWIND 녹음 & 역재생 오디오 스튜디오. 목소리를 녹음하거나 오디오 파일을 올려 거꾸로 재생해 보세요!',
+                statusCompleted: '완료',
+            },
+            en: {
+                pageTitle: 'Playground Projects',
+                heroTitle: 'Playground Projects',
+                heroSubtitle: 'A collection of interactive web experiments and games',
+                minesweeperTitle: 'Minesweeper',
+                minesweeperDesc: 'The classic puzzle game of deduction and logic. Uncover safe squares and flag the mines!',
+                reverseTitle: 'Reverse',
+                reverseDesc: 'REWIND audio recording & reverse playback studio. Record your voice or upload audio files to play them backwards!',
+                statusCompleted: 'Completed',
+            },
+        });
+    </script>
 </body>
 </html>
