@@ -57,6 +57,13 @@
       document.title = langDict.pageTitle;
     }
 
+    if (scope === document && langDict.pageDescription) {
+      const descMeta = document.querySelector('meta[name="description"]');
+      if (descMeta) {
+        descMeta.setAttribute('content', langDict.pageDescription);
+      }
+    }
+
     scope.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
       if (key) el.textContent = t(key);

@@ -1,11 +1,80 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Playground Projects</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Crect x='7' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='18' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='7' y='18' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='18' y='18' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E">
-    <meta name="description" content="A collection of interactive web experiments and games including Minesweeper and Reverse Audio Studio.">
+    <title>Playground — 인터랙티브 웹 실험실 | hyuni.dev</title>
+    <meta name="description" content="지뢰 찾기(Minesweeper), 녹음 &amp; 역재생 오디오 스튜디오(REWIND) 등 다양한 인터랙티브 웹 실험과 미니 게임을 브라우저에서 바로 즐겨보세요.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="author" content="hyuni.dev">
+    <meta name="theme-color" content="#0b0f19">
+    <link rel="canonical" href="https://playground.hyuni.dev/">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="shared/icon-512.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Playground — hyuni.dev">
+    <meta property="og:title" content="Playground — 인터랙티브 웹 실험실 | hyuni.dev">
+    <meta property="og:description" content="지뢰 찾기(Minesweeper), 녹음 &amp; 역재생 오디오 스튜디오(REWIND) 등 다양한 인터랙티브 웹 실험과 미니 게임을 브라우저에서 바로 즐겨보세요.">
+    <meta property="og:url" content="https://playground.hyuni.dev/">
+    <meta property="og:image" content="https://playground.hyuni.dev/shared/og-playground.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Playground — hyuni.dev 인터랙티브 웹 실험과 미니 게임 모음">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:locale:alternate" content="en_US">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Playground — 인터랙티브 웹 실험실 | hyuni.dev">
+    <meta name="twitter:description" content="지뢰 찾기(Minesweeper), 녹음 &amp; 역재생 오디오 스튜디오(REWIND) 등 다양한 인터랙티브 웹 실험과 미니 게임을 브라우저에서 바로 즐겨보세요.">
+    <meta name="twitter:image" content="https://playground.hyuni.dev/shared/og-playground.png">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://playground.hyuni.dev/#website",
+          "url": "https://playground.hyuni.dev/",
+          "name": "Playground — hyuni.dev",
+          "description": "지뢰 찾기(Minesweeper), 녹음 & 역재생 오디오 스튜디오(REWIND) 등 다양한 인터랙티브 웹 실험과 미니 게임 모음",
+          "inLanguage": ["ko", "en"],
+          "author": {
+            "@type": "Person",
+            "name": "hyuni",
+            "url": "https://hyuni.dev"
+          }
+        },
+        {
+          "@type": "CollectionPage",
+          "@id": "https://playground.hyuni.dev/#webpage",
+          "url": "https://playground.hyuni.dev/",
+          "name": "Playground — 인터랙티브 웹 실험실 | hyuni.dev",
+          "isPartOf": { "@id": "https://playground.hyuni.dev/#website" },
+          "primaryImageOfPage": "https://playground.hyuni.dev/shared/og-playground.png",
+          "mainEntity": {
+            "@type": "ItemList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "지뢰 찾기 (Minesweeper)",
+                "url": "https://playground.hyuni.dev/minesweeper/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "REWIND — 녹음 & 역재생 스튜디오",
+                "url": "https://playground.hyuni.dev/reverse/"
+              }
+            ]
+          }
+        }
+      ]
+    }
+    </script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -185,7 +254,8 @@
     <script>
         window.Playground.registerI18n({
             ko: {
-                pageTitle: 'Playground 프로젝트',
+                pageTitle: 'Playground — 인터랙티브 웹 실험실 | hyuni.dev',
+                pageDescription: '지뢰 찾기(Minesweeper), 녹음 & 역재생 오디오 스튜디오(REWIND) 등 다양한 인터랙티브 웹 실험과 미니 게임을 브라우저에서 바로 즐겨보세요.',
                 heroTitle: 'Playground Projects',
                 heroSubtitle: '다양한 인터랙티브 웹 실험과 게임을 모아둔 공간입니다',
                 minesweeperTitle: '지뢰 찾기',
@@ -194,7 +264,8 @@
                 reverseDesc: 'REWIND 녹음 & 역재생 오디오 스튜디오. 목소리를 녹음하거나 오디오 파일을 올려 거꾸로 재생해 보세요!',
             },
             en: {
-                pageTitle: 'Playground Projects',
+                pageTitle: 'Playground — Interactive Web Lab | hyuni.dev',
+                pageDescription: 'Play interactive web experiments and mini games right in your browser, including Minesweeper and REWIND Reverse Audio Studio.',
                 heroTitle: 'Playground Projects',
                 heroSubtitle: 'A collection of interactive web experiments and games',
                 minesweeperTitle: 'Minesweeper',

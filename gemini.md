@@ -23,6 +23,17 @@ All projects in this repository must share the unified dark studio theme, sticky
 
 ---
 
+## SEO Rules
+
+Every page and new subproject must include complete search and social metadata:
+
+1. **Head metadata:** Set `<meta name="description">`, `<meta name="robots" content="index, follow, max-image-preview:large">`, `<meta name="theme-color" content="#0b0f19">`, `<link rel="canonical" href="https://playground.hyuni.dev/<path>/">`, `<link rel="manifest" href="../site.webmanifest">`, and `<link rel="apple-touch-icon" href="../shared/icon-512.png">`.
+2. **Social previews:** Add Open Graph (`og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:image`, `og:image:width`, `og:image:height`, `og:locale`) and Twitter Card (`summary_large_image`) tags pointing to a `1200×630` image under `shared/`.
+3. **Structured data:** Include a valid `<script type="application/ld+json">` block (`WebApplication`/`VideoGame` + `BreadcrumbList`).
+4. **Sitemap & dynamic meta:** Register every new subproject URL in `sitemap.xml` and provide `pageTitle` and `pageDescription` in both `ko` and `en` inside `Playground.registerI18n(...)`.
+
+---
+
 # Update Playground Index
 
 This file contains instructions for the AI assistant to maintain the `index.html` file.

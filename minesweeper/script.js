@@ -4,7 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (pg) {
     pg.registerI18n({
       ko: {
-        pageTitle: '지뢰 찾기 — Playground',
+        pageTitle: '지뢰 찾기 (Minesweeper) — Playground | hyuni.dev',
+        pageDescription: '초급(9×9), 중급(16×16), 고급(30×16) 난이도와 휠클릭 주변 자동 열기를 지원하는 다크 테마 웹 지뢰 찾기 게임.',
         title: '지뢰 찾기',
         hint: '좌클릭: 열기 · 우클릭: 깃발 · 휠클릭: 주변 열기',
         difficultyAriaLabel: '난이도 선택',
@@ -24,7 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
         loseMessage: '💥 지뢰를 밟았습니다! 다시 도전해 보세요.',
       },
       en: {
-        pageTitle: 'Minesweeper — Playground',
+        pageTitle: 'Minesweeper — Playground | hyuni.dev',
+        pageDescription: 'Dark-theme web Minesweeper featuring Beginner (9×9), Intermediate (16×16), and Advanced (30×16) boards with middle-click chord reveal.',
         title: 'Minesweeper',
         hint: 'Left-click: Reveal · Right-click: Flag · Middle-click: Chord',
         difficultyAriaLabel: 'Difficulty',

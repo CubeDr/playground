@@ -1,10 +1,83 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minesweeper</title>
+  <title>지뢰 찾기 (Minesweeper) — Playground | hyuni.dev</title>
+  <meta name="description" content="초급(9×9), 중급(16×16), 고급(30×16) 난이도와 휠클릭 주변 자동 열기를 지원하는 다크 테마 웹 지뢰 찾기 게임." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="author" content="hyuni.dev" />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="canonical" href="https://playground.hyuni.dev/minesweeper/" />
+  <link rel="manifest" href="../site.webmanifest" />
+  <link rel="icon" href="favicon.png" />
+  <link rel="apple-touch-icon" href="../shared/icon-512.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Playground — hyuni.dev" />
+  <meta property="og:title" content="지뢰 찾기 (Minesweeper) — Playground | hyuni.dev" />
+  <meta property="og:description" content="초급(9×9), 중급(16×16), 고급(30×16) 난이도와 휠클릭 주변 자동 열기를 지원하는 다크 테마 웹 지뢰 찾기 게임." />
+  <meta property="og:url" content="https://playground.hyuni.dev/minesweeper/" />
+  <meta property="og:image" content="https://playground.hyuni.dev/shared/og-minesweeper.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="지뢰 찾기 (Minesweeper) — 다크 테마 웹 퍼즐 게임" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="지뢰 찾기 (Minesweeper) — Playground | hyuni.dev" />
+  <meta name="twitter:description" content="초급(9×9), 중급(16×16), 고급(30×16) 난이도와 휠클릭 주변 자동 열기를 지원하는 다크 테마 웹 지뢰 찾기 게임." />
+  <meta name="twitter:image" content="https://playground.hyuni.dev/shared/og-minesweeper.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["VideoGame", "WebApplication"],
+        "@id": "https://playground.hyuni.dev/minesweeper/#app",
+        "name": "지뢰 찾기 (Minesweeper)",
+        "url": "https://playground.hyuni.dev/minesweeper/",
+        "description": "초급(9×9), 중급(16×16), 고급(30×16) 난이도와 휠클릭 주변 자동 열기를 지원하는 다크 테마 웹 지뢰 찾기 게임.",
+        "image": "https://playground.hyuni.dev/shared/og-minesweeper.png",
+        "applicationCategory": "GameApplication",
+        "genre": "Puzzle",
+        "operatingSystem": "Web Browser",
+        "inLanguage": ["ko", "en"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "hyuni",
+          "url": "https://hyuni.dev"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Playground",
+            "item": "https://playground.hyuni.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "지뢰 찾기 (Minesweeper)",
+            "item": "https://playground.hyuni.dev/minesweeper/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,14 +85,6 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../shared/playground.css" />
   <link rel="stylesheet" href="style.css" />
-
-  <meta property="og:title" content="지뢰 찾기 게임" />
-  <meta property="og:description" content="제미나이 2.0으로 만든 지뢰 찾기 게임" />
-  <meta property="og:image" content="https://lh3.googleusercontent.com/d/1zstoiuZNE3vY_m1ySic0ZOa2aGQmKUXJ" />
-  <meta property="og:url" content="https://playground.hyuni.dev/minesweeper/" />
-  <meta property="og:type" content="website" />
-
-  <link rel="icon" href="favicon.png" />
 </head>
 
 <body>

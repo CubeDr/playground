@@ -3,7 +3,8 @@ import { AudioEngine } from './audio-engine.js';
 const pg = window.Playground;
 const I18N = {
   ko: {
-    pageTitle: 'REWIND — 녹음 & 역재생 스튜디오',
+    pageTitle: 'REWIND — 녹음 & 역재생 오디오 스튜디오 | Playground',
+    pageDescription: '브라우저에서 목소리를 바로 녹음하거나 오디오 파일을 올려 거꾸로 재생(역재생), 속도 조절, 자동 볼륨 증폭, WAV 다운로드까지 할 수 있는 무료 웹 오디오 스튜디오.',
     brandSub: '녹음 & 역재생 오디오 스튜디오',
     statusIdle: '대기 중',
     statusRecording: '녹음 중',
@@ -77,7 +78,8 @@ const I18N = {
     errMicMuted: '현재 선택된 마이크가 시스템에서 음소거(muted) 상태입니다. 다른 마이크를 선택하거나 음소거를 해제해 주세요.',
   },
   en: {
-    pageTitle: 'REWIND — Record & Reverse Studio',
+    pageTitle: 'REWIND — Record & Reverse Audio Studio | Playground',
+    pageDescription: 'Free browser audio studio to record your voice or upload audio files, play them backwards, adjust speed, auto-boost quiet mics, and download WAV files locally.',
     brandSub: 'Record & Reverse Audio Studio',
     statusIdle: 'Idle',
     statusRecording: 'Recording',

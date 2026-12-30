@@ -1,0 +1,13 @@
+{
+  "name": "Playground — hyuni.dev",
+  "short_name": "Playground",
+  "description": "인터랙티브 웹 실험과 게임 모음 (지뢰 찾기, 녹음 & 역재생 스튜디오)",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/shared/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
