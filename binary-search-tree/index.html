@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이진 탐색 트리 시각화 (Binary Search Tree) — Playground | hyuni.dev</title>
+  <meta name="description" content="이진 탐색 트리(BST) 삽입, 탐색, 삭제, 균형 재정렬과 전위·중위·후위·레벨 순회를 애니메이션으로 확인하는 인터랙티브 시각화 도구입니다." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="author" content="hyuni.dev" />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="canonical" href="https://playground.hyuni.dev/binary-search-tree/" />
+  <link rel="manifest" href="../site.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="apple-touch-icon" href="../shared/icon-512.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Playground — hyuni.dev" />
+  <meta property="og:title" content="이진 탐색 트리 시각화 (Binary Search Tree) — Playground | hyuni.dev" />
+  <meta property="og:description" content="이진 탐색 트리(BST) 삽입, 탐색, 삭제, 균형 재정렬과 전위·중위·후위·레벨 순회를 애니메이션으로 확인하세요." />
+  <meta property="og:url" content="https://playground.hyuni.dev/binary-search-tree/" />
+  <meta property="og:image" content="https://playground.hyuni.dev/shared/og-bst.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="이진 탐색 트리 (Binary Search Tree) 인터랙티브 SVG 시각화 도구" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="이진 탐색 트리 시각화 (Binary Search Tree) — Playground | hyuni.dev" />
+  <meta name="twitter:description" content="이진 탐색 트리(BST) 삽입, 탐색, 삭제, 균형 재정렬과 전위·중위·후위·레벨 순회를 애니메이션으로 확인하세요." />
+  <meta name="twitter:image" content="https://playground.hyuni.dev/shared/og-bst.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://playground.hyuni.dev/binary-search-tree/#app",
+        "name": "이진 탐색 트리 시각화 (Binary Search Tree)",
+        "url": "https://playground.hyuni.dev/binary-search-tree/",
+        "description": "이진 탐색 트리(BST)의 삽입, 탐색, 삭제, 균형 재정렬, 4가지 순회 방식을 애니메이션으로 보여주는 인터랙티브 학습 도구입니다.",
+        "image": "https://playground.hyuni.dev/shared/og-bst.png",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web Browser",
+        "inLanguage": ["ko", "en"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "hyuni",
+          "url": "https://hyuni.dev"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Playground",
+            "item": "https://playground.hyuni.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "이진 탐색 트리 (Binary Search Tree)",
+            "item": "https://playground.hyuni.dev/binary-search-tree/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "이진 탐색 트리(BST)는 어떤 규칙으로 정렬되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "모든 노드에 대해 왼쪽 서브트리의 값은 현재 노드보다 작고, 오른쪽 서브트리의 값은 현재 노드보다 큽니다. 덕분에 중위 순회(Inorder)를 하면 항상 오름차순으로 정렬됩니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "균형 맞추기(Rebalance)는 언제 사용하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "숫자를 오름차순이나 내림차순으로 계속 삽입해 트리가 한쪽으로 기울면 탐색 시간이 O(n)으로 느려집니다. 균형 맞추기를 누르면 최소 높이의 균형 BST로 즉시 재구성합니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "자식이 2개인 노드를 삭제하면 어떻게 처리되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "오른쪽 서브트리에서 가장 작은 값(중위 후속자, Inorder Successor)을 찾아 해당 노드 자리로 올린 뒤 기존 후속자 노드를 삭제해 BST 정렬 규칙을 유지합니다."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/playground.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div id="pg-header" data-project="binary-search-tree" data-root="../"></div>
+  <script src="../shared/playground.js"></script>
+
+  <main class="bst-shell">
+    <section class="bst-heading">
+      <h1 class="bst-title" data-i18n="title">이진 탐색 트리</h1>
+      <p class="bst-hint" data-i18n="hint">숫자 입력 후 Enter: 삽입 · 노드 클릭: 입력창에 값 채우기</p>
+    </section>
+
+    <section class="bst-deck pg-surface-card">
+      <div class="bst-hud">
+        <div class="bst-stat">
+          <span class="bst-stat-label" data-i18n="countLabel">노드 수</span>
+          <span class="bst-stat-value" id="nodeCount">0</span>
+        </div>
+        <div class="bst-stat bst-stat-center">
+          <span class="bst-stat-label" data-i18n="heightLabel">높이</span>
+          <span class="bst-stat-value" id="treeHeight">0</span>
+        </div>
+        <div class="bst-stat bst-stat-right">
+          <span class="bst-stat-label" data-i18n="minMaxLabel">최소 / 최대</span>
+          <span class="bst-stat-value" id="minMaxReadout">- / -</span>
+        </div>
+      </div>
+
+      <form class="bst-ops-bar" id="bstForm" autocomplete="off">
+        <input
+          type="number"
+          id="valueInput"
+          class="bst-input"
+          step="1"
+          placeholder="42"
+          data-i18n-aria-label="inputAria"
+          aria-label="노드 값 입력"
+        />
+        <div class="bst-op-btns">
+          <button type="submit" class="bst-btn bst-btn-primary" id="insertBtn" data-i18n="btnInsert">삽입</button>
+          <button type="button" class="bst-btn" id="findBtn" data-i18n="btnFind">탐색</button>
+          <button type="button" class="bst-btn bst-btn-danger" id="deleteBtn" data-i18n="btnDelete">삭제</button>
+        </div>
+        <div class="bst-util-btns">
+          <button type="button" class="bst-btn" id="randomBtn" data-i18n="btnRandom">🎲 랜덤</button>
+          <button type="button" class="bst-btn" id="rebalanceBtn" data-i18n="btnRebalance">⚖ 균형</button>
+          <button type="button" class="bst-btn" id="clearBtn" data-i18n="btnClear">지우기</button>
+        </div>
+      </form>
+
+      <div class="bst-traversal-bar">
+        <span class="bst-section-label" data-i18n="traversalLabel">순회 애니메이션</span>
+        <div class="bst-traversal-btns" role="group" data-i18n-aria-label="traversalAria" aria-label="트리 순회 버튼">
+          <button type="button" class="bst-chip" data-order="preorder" data-i18n="orderPre">전위 (Preorder)</button>
+          <button type="button" class="bst-chip" data-order="inorder" data-i18n="orderIn">중위 (Inorder)</button>
+          <button type="button" class="bst-chip" data-order="postorder" data-i18n="orderPost">후위 (Postorder)</button>
+          <button type="button" class="bst-chip" data-order="levelorder" data-i18n="orderLevel">레벨 (BFS)</button>
+        </div>
+      </div>
+
+      <div class="bst-status" id="statusBar" role="status" aria-live="polite">
+        <span id="statusText" data-i18n="statusReady">기본 트리를 불러왔습니다. 값을 삽입·탐색·삭제해 보세요.</span>
+      </div>
+
+      <div class="bst-canvas-wrap" id="svgWrap">
+        <svg id="bstSvg" class="bst-svg" viewBox="0 0 720 320" role="img" data-i18n-aria-label="svgAria" aria-label="이진 탐색 트리 시각화"></svg>
+        <p class="bst-empty" id="emptyState" hidden data-i18n="emptyState">트리가 비어 있습니다. 숫자를 입력해 루트 노드를 추가해 보세요.</p>
+      </div>
+    </section>
+
+    <section class="pg-guide" data-i18n-aria-label="guideAria" aria-label="이진 탐색 트리 가이드 및 자주 묻는 질문">
+      <h2 class="pg-guide-title" data-i18n="guideTitle">이진 탐색 트리 가이드 &amp; 자주 묻는 질문</h2>
+      <div class="pg-guide-grid">
+        <div class="pg-guide-card">
+          <h3 data-i18n="guideRulesTitle">핵심 불변 조건</h3>
+          <p data-i18n="guideRulesBody">모든 노드의 왼쪽 자식은 더 작은 값, 오른쪽 자식은 더 큰 값을 가집니다. 평균 탐색·삽입·삭제 시간 복잡도는 O(log n)입니다.</p>
+        </div>
+        <div class="pg-guide-card">
+          <h3 data-i18n="guideOrdersTitle">4가지 순회 방식</h3>
+          <ul>
+            <li data-i18n="guideOrder1">전위(Pre): 루트 → 왼쪽 → 오른쪽</li>
+            <li data-i18n="guideOrder2">중위(In): 왼쪽 → 루트 → 오른쪽 (오름차순)</li>
+            <li data-i18n="guideOrder3">후위(Post): 왼쪽 → 오른쪽 → 루트</li>
+            <li data-i18n="guideOrder4">레벨(BFS): 위에서 아래, 왼쪽에서 오른쪽</li>
+          </ul>
+        </div>
+        <div class="pg-guide-card">
+          <h3 data-i18n="guideTipTitle">조작 팁</h3>
+          <p data-i18n="guideTipBody">트리의 아무 노드를 클릭하면 해당 숫자가 입력창에 자동으로 채워집니다. 중복 값은 허용되지 않으며, 균형 버튼으로 기울어진 트리를 즉시 정리할 수 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="pg-faq-list">
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq1Q">이진 탐색 트리(BST)는 어떤 규칙으로 정렬되나요?</h4>
+          <p data-i18n="faq1A">모든 노드에 대해 왼쪽 서브트리의 값은 현재 노드보다 작고, 오른쪽 서브트리의 값은 현재 노드보다 큽니다. 덕분에 중위 순회(Inorder)를 하면 항상 오름차순으로 정렬됩니다.</p>
+        </article>
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq2Q">균형 맞추기(Rebalance)는 언제 사용하나요?</h4>
+          <p data-i18n="faq2A">숫자를 오름차순이나 내림차순으로 계속 삽입해 트리가 한쪽으로 기울면 탐색 시간이 O(n)으로 느려집니다. 균형 맞추기를 누르면 최소 높이의 균형 BST로 즉시 재구성합니다.</p>
+        </article>
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq3Q">자식이 2개인 노드를 삭제하면 어떻게 처리되나요?</h4>
+          <p data-i18n="faq3A">오른쪽 서브트리에서 가장 작은 값(중위 후속자, Inorder Successor)을 찾아 해당 노드 자리로 올린 뒤 기존 후속자 노드를 삭제해 BST 정렬 규칙을 유지합니다.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>

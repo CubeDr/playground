@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 루빅스 큐브 (Rubik's Cube) — Playground | hyuni.dev</title>
+  <meta name="description" content="브라우저에서 바로 돌리는 인터랙티브 3D 루빅스 큐브. 마우스·터치 드래그로 360도 시점 회전, 12개 회전 버튼과 키보드 단축키, 섞기, 되돌리기, 타이머를 지원합니다." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="author" content="hyuni.dev" />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="canonical" href="https://playground.hyuni.dev/rubiks-cube/" />
+  <link rel="manifest" href="../site.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="apple-touch-icon" href="../shared/icon-512.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Playground — hyuni.dev" />
+  <meta property="og:title" content="3D 루빅스 큐브 (Rubik's Cube) — Playground | hyuni.dev" />
+  <meta property="og:description" content="브라우저에서 바로 돌리는 인터랙티브 3D 루빅스 큐브. 드래그 3D 회전, 12개 면 회전 버튼, 키보드 단축키, 섞기, 되돌리기, 타이머를 지원합니다." />
+  <meta property="og:url" content="https://playground.hyuni.dev/rubiks-cube/" />
+  <meta property="og:image" content="https://playground.hyuni.dev/shared/og-rubiks-cube.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="3D 루빅스 큐브 인터랙티브 웹 퍼즐" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="3D 루빅스 큐브 (Rubik's Cube) — Playground | hyuni.dev" />
+  <meta name="twitter:description" content="브라우저에서 바로 돌리는 인터랙티브 3D 루빅스 큐브. 드래그 3D 회전, 12개 면 회전 버튼, 키보드 단축키, 섞기, 되돌리기, 타이머를 지원합니다." />
+  <meta name="twitter:image" content="https://playground.hyuni.dev/shared/og-rubiks-cube.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["VideoGame", "WebApplication"],
+        "@id": "https://playground.hyuni.dev/rubiks-cube/#app",
+        "name": "3D 루빅스 큐브 (Rubik's Cube)",
+        "url": "https://playground.hyuni.dev/rubiks-cube/",
+        "description": "6면 CSS 3D 렌더링과 정확한 순열 엔진으로 구현된 인터랙티브 웹 루빅스 큐브 퍼즐입니다.",
+        "image": "https://playground.hyuni.dev/shared/og-rubiks-cube.png",
+        "applicationCategory": "GameApplication",
+        "genre": "Puzzle",
+        "operatingSystem": "Web Browser",
+        "inLanguage": ["ko", "en"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "hyuni",
+          "url": "https://hyuni.dev"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Playground",
+            "item": "https://playground.hyuni.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "3D 루빅스 큐브 (Rubik's Cube)",
+            "item": "https://playground.hyuni.dev/rubiks-cube/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "U, D, F, B, L, R 기호는 각각 어느 면을 뜻하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "U(위), D(아래), F(앞), B(뒤), L(왼쪽), R(오른쪽) 면을 의미합니다. 기호만 있으면 해당 면을 정면에서 봤을 때 시계 방향 90도, 아포스트로피(')가 붙으면 반시계 방향 90도 회전합니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "타이머는 언제 시작하고 멈추나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "섞기(Scramble) 버튼을 누른 뒤 첫 번째 회전을 입력하면 타이머가 시작되며, 모든 6면의 색상이 완성되면 자동으로 멈춥니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "키보드로도 큐브를 돌릴 수 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "네. U, D, F, B, L, R 키로 시계 방향, Shift와 함께 누르면 반시계 방향 회전이 되며, Z 키로 직전 움직임을 되돌릴 수 있습니다."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/playground.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div id="pg-header" data-project="rubiks-cube" data-root="../"></div>
+  <script src="../shared/playground.js"></script>
+
+  <main class="rc-shell">
+    <section class="rc-heading">
+      <h1 class="rc-title" data-i18n="title">3D 루빅스 큐브</h1>
+      <p class="rc-hint" data-i18n="hint">드래그: 시점 회전 · U/D/F/B/L/R: 면 회전 · Shift: 반시계 · Z: 되돌리기</p>
+    </section>
+
+    <section class="rc-deck pg-surface-card">
+      <div class="rc-hud">
+        <div class="rc-stat">
+          <span class="rc-stat-label" data-i18n="movesLabel">회전 수</span>
+          <span class="rc-stat-value" id="movesCount">0</span>
+        </div>
+        <div class="rc-stat rc-stat-center">
+          <span class="rc-stat-label" data-i18n="timeLabel">시간</span>
+          <span class="rc-stat-value" id="timerReadout">00:00.0</span>
+        </div>
+        <div class="rc-stat rc-stat-right">
+          <span class="rc-stat-label" data-i18n="statusLabel">상태</span>
+          <span class="rc-stat-value rc-status-text" id="statusReadout" data-i18n="statusSolved">완성</span>
+        </div>
+      </div>
+
+      <div class="rc-banner" id="solvedBanner" hidden role="status" aria-live="polite" data-i18n="solvedBanner">
+        🎉 축하합니다! 큐브를 완성했습니다!
+      </div>
+
+      <div class="rc-stage" id="cubeStage">
+        <div class="rc-cube" id="cube3d">
+          <div class="rc-face rc-face-F" data-face="F"></div>
+          <div class="rc-face rc-face-B" data-face="B"></div>
+          <div class="rc-face rc-face-R" data-face="R"></div>
+          <div class="rc-face rc-face-L" data-face="L"></div>
+          <div class="rc-face rc-face-U" data-face="U"></div>
+          <div class="rc-face rc-face-D" data-face="D"></div>
+        </div>
+        <button type="button" class="rc-view-reset" id="resetViewBtn" data-i18n="btnResetView">시점 초기화</button>
+      </div>
+
+      <div class="rc-main-actions">
+        <button type="button" class="rc-btn rc-btn-primary" id="scrambleBtn" data-i18n="btnScramble">🔀 섞기 (20)</button>
+        <button type="button" class="rc-btn" id="undoBtn" data-i18n="btnUndo">↩ 되돌리기</button>
+        <button type="button" class="rc-btn rc-btn-danger" id="resetBtn" data-i18n="btnReset">초기화</button>
+      </div>
+
+      <div class="rc-moves-wrap">
+        <span class="rc-section-label" data-i18n="turnsLabel">면 회전 조작</span>
+        <div class="rc-move-grid" id="moveGrid">
+          <button type="button" class="rc-move-btn" data-move="U">U</button>
+          <button type="button" class="rc-move-btn" data-move="U'">U'</button>
+          <button type="button" class="rc-move-btn" data-move="D">D</button>
+          <button type="button" class="rc-move-btn" data-move="D'">D'</button>
+          <button type="button" class="rc-move-btn" data-move="F">F</button>
+          <button type="button" class="rc-move-btn" data-move="F'">F'</button>
+          <button type="button" class="rc-move-btn" data-move="B">B</button>
+          <button type="button" class="rc-move-btn" data-move="B'">B'</button>
+          <button type="button" class="rc-move-btn" data-move="L">L</button>
+          <button type="button" class="rc-move-btn" data-move="L'">L'</button>
+          <button type="button" class="rc-move-btn" data-move="R">R</button>
+          <button type="button" class="rc-move-btn" data-move="R'">R'</button>
+        </div>
+      </div>
+
+      <div class="rc-log-wrap">
+        <span class="rc-section-label" data-i18n="logLabel">회전 기록</span>
+        <div class="rc-log" id="moveLog" aria-live="polite" data-i18n="logEmpty">아직 기록이 없습니다.</div>
+      </div>
+    </section>
+
+    <section class="pg-guide" data-i18n-aria-label="guideAria" aria-label="3D 루빅스 큐브 가이드 및 자주 묻는 질문">
+      <h2 class="pg-guide-title" data-i18n="guideTitle">루빅스 큐브 가이드 &amp; 자주 묻는 질문</h2>
+      <div class="pg-guide-grid">
+        <div class="pg-guide-card">
+          <h3 data-i18n="guideNotationTitle">회전 기호 안내</h3>
+          <ul>
+            <li data-i18n="guideNot1">U (위·흰색) / D (아래·노랑)</li>
+            <li data-i18n="guideNot2">F (앞·초록) / B (뒤·파랑)</li>
+            <li data-i18n="guideNot3">L (왼쪽·주황) / R (오른쪽·빨강)</li>
+            <li data-i18n="guideNot4">' (프라임): 해당 면을 반시계 방향으로 90° 회전</li>
+          </ul>
+        </div>
+        <div class="pg-guide-card">
+          <h3 data-i18n="guideControlsTitle">시점 &amp; 단축키</h3>
+          <ul>
+            <li data-i18n="guideCtrl1">마우스 또는 터치 드래그로 6면을 자유롭게 둘러볼 수 있습니다.</li>
+            <li data-i18n="guideCtrl2">U, D, F, B, L, R 키 입력 (Shift 조합으로 반시계)</li>
+            <li data-i18n="guideCtrl3">Z 키로 최근 회전 되돌리기</li>
+          </ul>
+        </div>
+        <div class="pg-guide-card">
+          <h3 data-i18n="guideTipTitle">연습 팁</h3>
+          <p data-i18n="guideTipBody">기본 공식 (R U R' U')를 6번 반복하면 큐브가 원래 상태로 돌아옵니다. 섞기 버튼을 눌러 20수 스크램블에 도전해 보세요.</p>
+        </div>
+      </div>
+
+      <div class="pg-faq-list">
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq1Q">U, D, F, B, L, R 기호는 각각 어느 면을 뜻하나요?</h4>
+          <p data-i18n="faq1A">U(위), D(아래), F(앞), B(뒤), L(왼쪽), R(오른쪽) 면을 의미합니다. 기호만 있으면 해당 면을 정면에서 봤을 때 시계 방향 90도, 아포스트로피(')가 붙으면 반시계 방향 90도 회전합니다.</p>
+        </article>
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq2Q">타이머는 언제 시작하고 멈추나요?</h4>
+          <p data-i18n="faq2A">섞기(Scramble) 버튼을 누른 뒤 첫 번째 회전을 입력하면 타이머가 시작되며, 모든 6면의 색상이 완성되면 자동으로 멈춥니다.</p>
+        </article>
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq3Q">키보드로도 큐브를 돌릴 수 있나요?</h4>
+          <p data-i18n="faq3A">네. U, D, F, B, L, R 키로 시계 방향, Shift와 함께 누르면 반시계 방향 회전이 되며, Z 키로 직전 움직임을 되돌릴 수 있습니다.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
