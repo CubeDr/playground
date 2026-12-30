@@ -218,7 +218,7 @@ function updateHud() {
   els.phaseToggle.setAttribute('aria-pressed', String(showPhase));
 
   els.speedValue.textContent = `${speed.toFixed(2)}×`;
-  els.speedSlider.value = String(speed);
+  els.speedSlider.value = String(Math.log10(speed));
   els.speedChips.querySelectorAll('.pi-speed-chip').forEach((btn) => {
     btn.classList.toggle('active', Math.abs(Number(btn.dataset.speed) - speed) < 0.001);
   });
@@ -591,7 +591,8 @@ els.massPresets.addEventListener('click', (e) => {
 });
 
 els.speedSlider.addEventListener('input', () => {
-  speed = Number(els.speedSlider.value);
+  const raw = Math.pow(10, Number(els.speedSlider.value));
+  speed = Math.max(0.01, Math.min(4, Math.round(raw * 100) / 100));
   updateHud();
 });
 
