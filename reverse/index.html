@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REWIND — 녹음 &amp; 역재생 스튜디오</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M11 6L4 12L11 18V6Z" fill="currentColor" />
+            <path d="M20 6L13 12L20 18V6Z" fill="currentColor" opacity="0.65" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">REWIND</h1>
+          <p class="brand-sub">녹음 &amp; 역재생 오디오 스튜디오</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="statusPill" data-state="idle" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="statusText">대기 중</span>
+        </div>
+
+        <label class="btn-upload" for="fileInput" title="오디오 파일 불러오기 (MP3, WAV, M4A 등)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>파일 불러오기</span>
+          <input type="file" id="fileInput" accept="audio/*" hidden />
+        </label>
+      </div>
+    </header>
+
+    <!-- Error / Notice Banner -->
+    <div class="alert-banner" id="alertBanner" hidden role="alert">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span id="alertMessage"></span>
+      <button type="button" class="alert-close" id="alertClose" aria-label="알림 닫기">&times;</button>
+    </div>
+
+    <!-- Main Tape Deck -->
+    <main class="deck" id="deckDropZone">
+      <!-- Drag overlay -->
+      <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+        <div class="drop-overlay-inner">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <p>오디오 파일을 여기에 놓아 역재생하기</p>
+        </div>
+      </div>
+
+      <!-- OLED Display Screen -->
+      <section class="screen" aria-label="오디오 파형 디스플레이">
+        <div class="screen-header">
+          <div class="screen-meta">
+            <span class="mode-badge" id="modeBadge" data-mode="idle">READY</span>
+            <span class="take-label" id="activeTakeName">녹음을 시작하거나 오디오 파일을 올려주세요</span>
+          </div>
+
+          <div class="reel-group" id="reelGroup" data-spin="idle" aria-hidden="true">
+            <svg class="reel" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15" stroke="currentColor" stroke-width="2" fill="none" opacity="0.35" />
+              <circle cx="18" cy="18" r="5" fill="currentColor" opacity="0.8" />
+              <line x1="18" y1="5" x2="18" y2="11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="7" y1="24.5" x2="12.2" y2="21.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="29" y1="24.5" x2="23.8" y2="21.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+            <span class="reel-bridge"></span>
+            <svg class="reel" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15" stroke="currentColor" stroke-width="2" fill="none" opacity="0.35" />
+              <circle cx="18" cy="18" r="5" fill="currentColor" opacity="0.8" />
+              <line x1="18" y1="5" x2="18" y2="11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="7" y1="24.5" x2="12.2" y2="21.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="29" y1="24.5" x2="23.8" y2="21.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <div class="timecode">
+            <span id="currentTime">00:00.0</span>
+            <span class="time-sep">/</span>
+            <span id="totalTime">00:00.0</span>
+          </div>
+        </div>
+
+        <div class="waveform-wrap" id="waveformWrap">
+          <canvas id="waveformCanvas" aria-label="녹음 파형 및 탐색 바"></canvas>
+          <div class="waveform-empty" id="waveformEmpty">
+            <p class="empty-title">아래 <strong>녹음</strong> 버튼을 눌러 목소리를 담아보세요</p>
+            <p class="empty-hint">녹음이 끝나면 파형을 클릭해 원하는 지점부터 바로 역재생할 수 있습니다</p>
+          </div>
+        </div>
+
+        <div class="meter-row">
+          <span class="meter-label">LEVEL</span>
+          <div class="meter-track" aria-hidden="true">
+            <div class="meter-fill" id="meterFill"></div>
+          </div>
+          <span class="audio-spec" id="audioSpec">-- kHz</span>
+        </div>
+      </section>
+
+      <!-- Primary Transport Controls -->
+      <section class="transport" aria-label="녹음 및 재생 컨트롤">
+        <button type="button" class="btn-record" id="recordBtn" aria-pressed="false">
+          <span class="rec-indicator" aria-hidden="true"></span>
+          <span class="btn-main-text" id="recordBtnText">녹음 시작</span>
+          <span class="btn-kbd">R</span>
+        </button>
+
+        <div class="playback-group">
+          <button type="button" class="btn-transport btn-reverse" id="reverseBtn" disabled>
+            <svg class="icon-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M11 6L4 12L11 18V6Z" />
+              <path d="M20 6L13 12L20 18V6Z" />
+            </svg>
+            <svg class="icon-pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" hidden>
+              <rect x="6" y="5" width="4" height="14" rx="1" />
+              <rect x="14" y="5" width="4" height="14" rx="1" />
+            </svg>
+            <span id="reverseBtnText">역재생</span>
+            <span class="btn-kbd">Space</span>
+          </button>
+
+          <button type="button" class="btn-transport btn-forward" id="forwardBtn" disabled>
+            <svg class="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 5L19 12L7 19V5Z" />
+            </svg>
+            <svg class="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" hidden>
+              <rect x="6" y="5" width="4" height="14" rx="1" />
+              <rect x="14" y="5" width="4" height="14" rx="1" />
+            </svg>
+            <span id="forwardBtnText">원본 재생</span>
+            <span class="btn-kbd">F</span>
+          </button>
+
+          <button type="button" class="btn-icon" id="stopBtn" disabled title="정지 및 처음으로" aria-label="정지">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="6" width="12" height="12" rx="2" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Fine Controls Bar -->
+      <section class="controls-bar" aria-label="속도 및 옵션 설정">
+        <div class="control-block speed-block">
+          <div class="control-head">
+            <label for="speedSlider" class="control-label">재생 속도</label>
+            <span class="speed-value" id="speedValue">1.00x</span>
+          </div>
+          <div class="speed-row">
+            <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.05" value="1.0" />
+            <div class="speed-presets" role="group" aria-label="속도 프리셋">
+              <button type="button" class="chip" data-speed="0.5">0.5x</button>
+              <button type="button" class="chip" data-speed="0.75">0.75x</button>
+              <button type="button" class="chip active" data-speed="1">1x</button>
+              <button type="button" class="chip" data-speed="1.5">1.5x</button>
+              <button type="button" class="chip" data-speed="2">2x</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-block toggles-block">
+          <button type="button" class="toggle-pill" id="loopToggle" aria-pressed="false" title="반복 재생 (L)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9" />
+              <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+              <polyline points="7 23 3 19 7 15" />
+              <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+            </svg>
+            <span>반복</span>
+          </button>
+
+          <button type="button" class="toggle-pill" id="rawMicToggle" aria-pressed="false" title="노이즈/에코 제거를 꺼서 노래·악기 원음을 그대로 녹음합니다">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+            </svg>
+            <span>원음 모드</span>
+          </button>
+        </div>
+
+        <div class="control-block export-block">
+          <button type="button" class="btn-export btn-export-rev" id="downloadRevBtn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>역재생 WAV</span>
+          </button>
+          <button type="button" class="btn-export" id="downloadOrigBtn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>원본 WAV</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Takes History & Reverse Challenge Panel -->
+    <section class="takes-section" aria-label="녹음 기록">
+      <div class="takes-header">
+        <div class="takes-title-wrap">
+          <h2>녹음 목록</h2>
+          <span class="takes-count" id="takesCount">0</span>
+        </div>
+        <p class="challenge-tip">
+          <span class="tip-badge">TIP</span>
+          거꾸로 말하기 챌린지: ① 문장 녹음 → ② 역재생 듣기 → ③ 들리는 대로 녹음 → ④ 역재생으로 확인!
+        </p>
+      </div>
+
+      <ul class="takes-list" id="takesList">
+        <li class="takes-empty" id="takesEmpty">
+          아직 저장된 테이크가 없습니다. 녹음하면 이 목록에 자동으로 쌓여 여러 테이크를 비교할 수 있어요.
+        </li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <div class="shortcuts">
+        <span><kbd>R</kbd> 녹음/중지</span>
+        <span><kbd>Space</kbd> 역재생/정지</span>
+        <span><kbd>F</kbd> 원본 재생</span>
+        <span><kbd>L</kbd> 반복 토글</span>
+      </div>
+      <span class="privacy-note">모든 오디오는 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.</span>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

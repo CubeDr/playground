@@ -1,0 +1,407 @@
+/**
+ * AudioEngine: Web Audio API 기반 녹음, 역재생 버퍼 생성, 정/역재생, 속도 제어, WAV 인코딩 모듈
+ */
+
+export class AudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.mediaStream = null;
+    this.mediaRecorder = null;
+    this.recordedChunks = [];
+    this.isRecording = false;
+    this.recordStartTime = 0;
+
+    // Live input monitoring
+    this.micSource = null;
+    this.micAnalyser = null;
+
+    // Playback state
+    this.playbackSource = null;
+    this.playbackGain = null;
+    this.playbackAnalyser = null;
+    this.isPlaying = false;
+    this.playMode = 'reverse'; // 'reverse' | 'forward'
+    this.playbackRate = 1.0;
+    this.loop = false;
+
+    // Accurate playhead tracking with dynamic playbackRate changes
+    this.activeBuffer = null;
+    this.playOffset = 0;       // position in buffer (seconds) when current segment started
+    this.playContextTime = 0;  // AudioContext.currentTime when current segment started
+    this.pausedPosition = 0;   // saved position when stopped/paused
+
+    this.onPlaybackEnd = null;
+  }
+
+  ensureContext() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      return this.ctx.resume().then(() => this.ctx);
+    }
+    return Promise.resolve(this.ctx);
+  }
+
+  static getSupportedMimeType() {
+    if (typeof MediaRecorder === 'undefined') return '';
+    const candidates = [
+      'audio/webm;codecs=opus',
+      'audio/webm',
+      'audio/mp4',
+      'audio/ogg;codecs=opus',
+      'audio/ogg',
+    ];
+    for (const type of candidates) {
+      if (MediaRecorder.isTypeSupported(type)) return type;
+    }
+    return '';
+  }
+
+  async startRecording({ rawAudio = false } = {}) {
+    if (this.isRecording) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('이 브라우저에서는 마이크 녹음을 지원하지 않습니다. HTTPS 또는 localhost 환경에서 실행해 주세요.');
+    }
+
+    this.stopPlayback(false);
+    await this.ensureContext();
+
+    const constraints = {
+      audio: rawAudio
+        ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+        : { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    };
+
+    this.mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+
+    // Connect mic to analyser for real-time visualization (not connected to destination to prevent feedback)
+    this.micSource = this.ctx.createMediaStreamSource(this.mediaStream);
+    this.micAnalyser = this.ctx.createAnalyser();
+    this.micAnalyser.fftSize = 2048;
+    this.micAnalyser.smoothingTimeConstant = 0.78;
+    this.micSource.connect(this.micAnalyser);
+
+    this.recordedChunks = [];
+    const mimeType = AudioEngine.getSupportedMimeType();
+    const options = mimeType ? { mimeType } : undefined;
+
+    this.mediaRecorder = new MediaRecorder(this.mediaStream, options);
+    this.mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) {
+        this.recordedChunks.push(e.data);
+      }
+    };
+
+    this.mediaRecorder.start(50);
+    this.isRecording = true;
+    this.recordStartTime = performance.now();
+  }
+
+  stopRecording() {
+    return new Promise((resolve, reject) => {
+      if (!this.isRecording || !this.mediaRecorder) {
+        resolve(null);
+        return;
+      }
+
+      const recorder = this.mediaRecorder;
+      const cleanupStream = () => {
+        if (this.micSource) {
+          try { this.micSource.disconnect(); } catch {}
+          this.micSource = null;
+        }
+        this.micAnalyser = null;
+        if (this.mediaStream) {
+          this.mediaStream.getTracks().forEach((t) => t.stop());
+          this.mediaStream = null;
+        }
+        this.isRecording = false;
+        this.mediaRecorder = null;
+      };
+
+      recorder.onstop = async () => {
+        try {
+          const mimeType = recorder.mimeType || 'audio/webm';
+          const blob = new Blob(this.recordedChunks, { type: mimeType });
+          cleanupStream();
+
+          if (blob.size === 0) {
+            reject(new Error('녹음된 오디오 데이터가 없습니다.'));
+            return;
+          }
+
+          const decoded = await this.decodeBlob(blob);
+          resolve(decoded);
+        } catch (err) {
+          cleanupStream();
+          reject(err);
+        }
+      };
+
+      recorder.onerror = (event) => {
+        cleanupStream();
+        reject(event.error || new Error('녹음 중 오류가 발생했습니다.'));
+      };
+
+      recorder.stop();
+    });
+  }
+
+  async decodeBlob(blob) {
+    const ctx = await this.ensureContext();
+    const arrayBuffer = await blob.arrayBuffer();
+    const originalBuffer = await ctx.decodeAudioData(arrayBuffer.slice(0));
+    const reversedBuffer = this.createReversedBuffer(originalBuffer);
+    const peaksForward = AudioEngine.extractPeaks(originalBuffer, 260);
+    const peaksReverse = [...peaksForward].reverse();
+
+    return {
+      originalBuffer,
+      reversedBuffer,
+      peaksForward,
+      peaksReverse,
+      duration: originalBuffer.duration,
+      sampleRate: originalBuffer.sampleRate,
+      channels: originalBuffer.numberOfChannels,
+    };
+  }
+
+  createReversedBuffer(originalBuffer) {
+    const ctx = this.ctx;
+    const { numberOfChannels, length, sampleRate } = originalBuffer;
+    const reversed = ctx.createBuffer(numberOfChannels, length, sampleRate);
+
+    for (let ch = 0; ch < numberOfChannels; ch++) {
+      const src = originalBuffer.getChannelData(ch);
+      const dst = reversed.getChannelData(ch);
+      for (let i = 0, j = length - 1; i < length; i++, j--) {
+        dst[i] = src[j];
+      }
+    }
+    return reversed;
+  }
+
+  static extractPeaks(audioBuffer, barCount = 240) {
+    const length = audioBuffer.length;
+    const channels = audioBuffer.numberOfChannels;
+    const blockSize = Math.max(1, Math.floor(length / barCount));
+    const peaks = new Float32Array(barCount);
+
+    const channelData = [];
+    for (let c = 0; c < channels; c++) {
+      channelData.push(audioBuffer.getChannelData(c));
+    }
+
+    let maxPeak = 0.001;
+    for (let i = 0; i < barCount; i++) {
+      const start = i * blockSize;
+      const end = Math.min(length, start + blockSize);
+      let peak = 0;
+      const step = Math.max(1, Math.floor((end - start) / 64));
+      for (let j = start; j < end; j += step) {
+        let sum = 0;
+        for (let c = 0; c < channels; c++) {
+          sum += Math.abs(channelData[c][j]);
+        }
+        const val = sum / channels;
+        if (val > peak) peak = val;
+      }
+      peaks[i] = peak;
+      if (peak > maxPeak) maxPeak = peak;
+    }
+
+    // Gentle normalization so quiet voice recordings are still clearly visible
+    const normFactor = maxPeak > 0.15 ? 1 / maxPeak : 1 / 0.15;
+    for (let i = 0; i < barCount; i++) {
+      peaks[i] = Math.min(1, peaks[i] * normFactor);
+    }
+
+    return Array.from(peaks);
+  }
+
+  async play(buffer, { mode = 'reverse', offset = 0, rate = this.playbackRate, loop = this.loop } = {}) {
+    if (!buffer) return;
+    const ctx = await this.ensureContext();
+    this.stopPlayback(false);
+
+    const safeOffset = Math.max(0, Math.min(offset, Math.max(0, buffer.duration - 0.01)));
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    source.loop = loop;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(1.0, ctx.currentTime + 0.012);
+
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    analyser.smoothingTimeConstant = 0.8;
+
+    source.connect(gain);
+    gain.connect(analyser);
+    analyser.connect(ctx.destination);
+
+    this.playbackSource = source;
+    this.playbackGain = gain;
+    this.playbackAnalyser = analyser;
+    this.activeBuffer = buffer;
+    this.playMode = mode;
+    this.playbackRate = rate;
+    this.loop = loop;
+    this.playOffset = safeOffset;
+    this.playContextTime = ctx.currentTime;
+    this.isPlaying = true;
+
+    source.onended = () => {
+      if (this.playbackSource === source) {
+        this.isPlaying = false;
+        this.playbackSource = null;
+        this.pausedPosition = 0;
+        if (typeof this.onPlaybackEnd === 'function') {
+          this.onPlaybackEnd();
+        }
+      }
+    };
+
+    source.start(0, safeOffset);
+  }
+
+  stopPlayback(resetPosition = true) {
+    if (this.playbackSource) {
+      if (!resetPosition) {
+        this.pausedPosition = this.getCurrentPosition();
+      } else {
+        this.pausedPosition = 0;
+      }
+      const src = this.playbackSource;
+      this.playbackSource = null;
+      src.onended = null;
+      try {
+        src.stop();
+        src.disconnect();
+      } catch {}
+    } else if (resetPosition) {
+      this.pausedPosition = 0;
+    }
+    this.isPlaying = false;
+  }
+
+  setPlaybackRate(newRate) {
+    const clamped = Math.max(0.5, Math.min(2.0, Number(newRate) || 1.0));
+    if (this.isPlaying && this.playbackSource && this.ctx) {
+      // Snapshot current position before changing rate so progress tracking stays exact
+      const currentPos = this.getCurrentPosition();
+      this.playOffset = currentPos;
+      this.playContextTime = this.ctx.currentTime;
+      this.playbackSource.playbackRate.setValueAtTime(clamped, this.ctx.currentTime);
+    }
+    this.playbackRate = clamped;
+  }
+
+  setLoop(enabled) {
+    this.loop = Boolean(enabled);
+    if (this.playbackSource) {
+      this.playbackSource.loop = this.loop;
+    }
+  }
+
+  getCurrentPosition() {
+    if (!this.activeBuffer) return 0;
+    const duration = this.activeBuffer.duration;
+    if (!this.isPlaying || !this.ctx) {
+      return Math.min(this.pausedPosition, duration);
+    }
+    const elapsed = (this.ctx.currentTime - this.playContextTime) * this.playbackRate;
+    const pos = this.playOffset + elapsed;
+    if (this.loop && duration > 0) {
+      return ((pos % duration) + duration) % duration;
+    }
+    return Math.min(pos, duration);
+  }
+
+  getRecordingElapsed() {
+    if (!this.isRecording) return 0;
+    return (performance.now() - this.recordStartTime) / 1000;
+  }
+
+  getLiveTimeDomainData(targetArray) {
+    const analyser = this.isRecording ? this.micAnalyser : this.playbackAnalyser;
+    if (!analyser) return null;
+    if (!targetArray || targetArray.length !== analyser.fftSize) {
+      targetArray = new Float32Array(analyser.fftSize);
+    }
+    analyser.getFloatTimeDomainData(targetArray);
+    return targetArray;
+  }
+
+  getLiveLevel() {
+    const analyser = this.isRecording ? this.micAnalyser : (this.isPlaying ? this.playbackAnalyser : null);
+    if (!analyser) return 0;
+    const data = new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(data);
+    let sumSq = 0;
+    for (let i = 0; i < data.length; i++) {
+      sumSq += data[i] * data[i];
+    }
+    const rms = Math.sqrt(sumSq / data.length);
+    return Math.min(1, rms * 3.2);
+  }
+
+  /**
+   * AudioBuffer를 16-bit PCM WAV Blob으로 인코딩
+   */
+  static encodeWav(audioBuffer) {
+    const numChannels = audioBuffer.numberOfChannels;
+    const sampleRate = audioBuffer.sampleRate;
+    const format = 1; // PCM
+    const bitDepth = 16;
+    const bytesPerSample = bitDepth / 8;
+    const blockAlign = numChannels * bytesPerSample;
+    const numFrames = audioBuffer.length;
+    const dataSize = numFrames * blockAlign;
+    const buffer = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(buffer);
+
+    const writeString = (offset, str) => {
+      for (let i = 0; i < str.length; i++) {
+        view.setUint8(offset + i, str.charCodeAt(i));
+      }
+    };
+
+    writeString(0, 'RIFF');
+    view.setUint32(4, 36 + dataSize, true);
+    writeString(8, 'WAVE');
+    writeString(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, format, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, bitDepth, true);
+    writeString(36, 'data');
+    view.setUint32(40, dataSize, true);
+
+    const channels = [];
+    for (let c = 0; c < numChannels; c++) {
+      channels.push(audioBuffer.getChannelData(c));
+    }
+
+    let offset = 44;
+    for (let i = 0; i < numFrames; i++) {
+      for (let c = 0; c < numChannels; c++) {
+        let sample = channels[c][i];
+        sample = Math.max(-1, Math.min(1, sample));
+        const int16 = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+        view.setInt16(offset, int16, true);
+        offset += 2;
+      }
+    }
+
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+}
