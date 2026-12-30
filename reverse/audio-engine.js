@@ -6,14 +6,19 @@ export class AudioEngine {
   constructor() {
     this.ctx = null;
     this.mediaStream = null;
-    this.mediaRecorder = null;
-    this.recordedChunks = [];
     this.isRecording = false;
     this.recordStartTime = 0;
 
-    // Live input monitoring
+    // Live input monitoring & raw PCM capture
     this.micSource = null;
     this.micAnalyser = null;
+    this.recorderNode = null;
+    this.silentGain = null;
+    this.pcmChunks = [];
+    this.pcmChannelCount = 0;
+    this.pcmTotalFrames = 0;
+    this.workletLoadedCtx = null;
+    this.isWorkletRecorder = false;
 
     // Playback state
     this.playbackSource = null;
@@ -48,19 +53,43 @@ export class AudioEngine {
     return Promise.resolve(this.ctx);
   }
 
-  static getSupportedMimeType() {
-    if (typeof MediaRecorder === 'undefined') return '';
-    const candidates = [
-      'audio/webm;codecs=opus',
-      'audio/webm',
-      'audio/mp4',
-      'audio/ogg;codecs=opus',
-      'audio/ogg',
-    ];
-    for (const type of candidates) {
-      if (MediaRecorder.isTypeSupported(type)) return type;
+  cleanupRecordingResources() {
+    if (this.recorderNode) {
+      if (this.recorderNode.port) {
+        this.recorderNode.port.onmessage = null;
+      }
+      if ('onaudioprocess' in this.recorderNode) {
+        this.recorderNode.onaudioprocess = null;
+      }
+      try { this.recorderNode.disconnect(); } catch {}
+      this.recorderNode = null;
     }
-    return '';
+    if (this.silentGain) {
+      try { this.silentGain.disconnect(); } catch {}
+      this.silentGain = null;
+    }
+    if (this.micSource) {
+      try { this.micSource.disconnect(); } catch {}
+      this.micSource = null;
+    }
+    this.micAnalyser = null;
+    if (this.mediaStream) {
+      this.mediaStream.getTracks().forEach((t) => t.stop());
+      this.mediaStream = null;
+    }
+    this.isWorkletRecorder = false;
+    this.isRecording = false;
+  }
+
+  appendPcmChunk(channels) {
+    if (!channels || channels.length === 0 || !channels[0] || channels[0].length === 0) {
+      return;
+    }
+    if (this.pcmChannelCount === 0) {
+      this.pcmChannelCount = channels.length;
+    }
+    this.pcmChunks.push(channels);
+    this.pcmTotalFrames += channels[0].length;
   }
 
   async startRecording({ rawAudio = false } = {}) {
@@ -80,89 +109,145 @@ export class AudioEngine {
         : { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     };
 
-    this.mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+    try {
+      this.mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
 
-    // Connect mic to analyser for real-time visualization (not connected to destination to prevent feedback)
-    this.micSource = this.ctx.createMediaStreamSource(this.mediaStream);
-    this.micAnalyser = this.ctx.createAnalyser();
-    this.micAnalyser.fftSize = 2048;
-    this.micAnalyser.smoothingTimeConstant = 0.78;
-    this.micSource.connect(this.micAnalyser);
-
-    this.recordedChunks = [];
-    const mimeType = AudioEngine.getSupportedMimeType();
-    const options = mimeType ? { mimeType } : undefined;
-
-    this.mediaRecorder = new MediaRecorder(this.mediaStream, options);
-    this.mediaRecorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) {
-        this.recordedChunks.push(e.data);
-      }
-    };
-
-    this.mediaRecorder.start(50);
-    this.isRecording = true;
-    this.recordStartTime = performance.now();
-  }
-
-  stopRecording() {
-    return new Promise((resolve, reject) => {
-      if (!this.isRecording || !this.mediaRecorder) {
-        resolve(null);
-        return;
+      if (this.ctx.state === 'suspended') {
+        await this.ctx.resume();
       }
 
-      const recorder = this.mediaRecorder;
-      const cleanupStream = () => {
-        if (this.micSource) {
-          try { this.micSource.disconnect(); } catch {}
-          this.micSource = null;
-        }
-        this.micAnalyser = null;
-        if (this.mediaStream) {
-          this.mediaStream.getTracks().forEach((t) => t.stop());
-          this.mediaStream = null;
-        }
-        this.isRecording = false;
-        this.mediaRecorder = null;
-      };
+      // Connect mic to analyser for real-time visualization (not connected to destination to prevent feedback)
+      this.micSource = this.ctx.createMediaStreamSource(this.mediaStream);
+      this.micAnalyser = this.ctx.createAnalyser();
+      this.micAnalyser.fftSize = 2048;
+      this.micAnalyser.smoothingTimeConstant = 0.78;
+      this.micSource.connect(this.micAnalyser);
 
-      recorder.onstop = async () => {
+      this.pcmChunks = [];
+      this.pcmChannelCount = 0;
+      this.pcmTotalFrames = 0;
+
+      // Silent sink so the recorder node runs continuously without audible feedback
+      this.silentGain = this.ctx.createGain();
+      this.silentGain.gain.value = 0;
+      this.silentGain.connect(this.ctx.destination);
+
+      let useWorklet = false;
+      if (this.ctx.audioWorklet && typeof AudioWorkletNode !== 'undefined') {
         try {
-          const mimeType = recorder.mimeType || 'audio/webm';
-          const blob = new Blob(this.recordedChunks, { type: mimeType });
-          cleanupStream();
-
-          if (blob.size === 0) {
-            const err = new Error('녹음된 오디오 데이터가 없습니다.');
-            err.code = 'EMPTY_RECORDING';
-            reject(err);
-            return;
+          if (this.workletLoadedCtx !== this.ctx) {
+            const workletUrl = new URL('./recorder-worklet.js', import.meta.url).href;
+            await this.ctx.audioWorklet.addModule(workletUrl);
+            this.workletLoadedCtx = this.ctx;
           }
-
-          const decoded = await this.decodeBlob(blob);
-          resolve(decoded);
-        } catch (err) {
-          cleanupStream();
-          reject(err);
+          const node = new AudioWorkletNode(this.ctx, 'pcm-recorder-processor', {
+            numberOfInputs: 1,
+            numberOfOutputs: 1,
+          });
+          node.port.onmessage = (event) => {
+            const data = event.data;
+            if (data && data.type === 'chunk' && this.isRecording) {
+              this.appendPcmChunk(data.channels);
+            }
+          };
+          this.micSource.connect(node);
+          node.connect(this.silentGain);
+          this.recorderNode = node;
+          this.isWorkletRecorder = true;
+          useWorklet = true;
+        } catch {
+          useWorklet = false;
         }
-      };
+      }
 
-      recorder.onerror = (event) => {
-        cleanupStream();
-        const err = event.error || new Error('녹음 중 오류가 발생했습니다.');
-        if (!err.code) err.code = 'RECORD_ERROR';
-        reject(err);
-      };
+      if (!useWorklet) {
+        const processor = this.ctx.createScriptProcessor(4096, 1, 1);
+        processor.onaudioprocess = (event) => {
+          if (!this.isRecording) return;
+          const samples = event.inputBuffer.getChannelData(0).slice();
+          this.appendPcmChunk([samples]);
+        };
+        this.micSource.connect(processor);
+        processor.connect(this.silentGain);
+        this.recorderNode = processor;
+        this.isWorkletRecorder = false;
+      }
 
-      recorder.stop();
-    });
+      this.isRecording = true;
+      this.recordStartTime = performance.now();
+    } catch (err) {
+      this.cleanupRecordingResources();
+      this.pcmChunks = [];
+      this.pcmChannelCount = 0;
+      this.pcmTotalFrames = 0;
+      throw err;
+    }
   }
 
-  async decodeBlob(blob) {
-    const ctx = await this.ensureContext();
-    const arrayBuffer = await blob.arrayBuffer();
-    const originalBuffer = await ctx.decodeAudioData(arrayBuffer.slice(0));
+  async stopRecording() {
+    if (!this.isRecording) return null;
+
+    if (this.isWorkletRecorder && this.recorderNode && this.recorderNode.port) {
+      const node = this.recorderNode;
+      await new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeoutId);
+          resolve();
+        };
+        const timeoutId = setTimeout(finish, 300);
+
+        node.port.onmessage = (event) => {
+          const data = event.data;
+          if (!data) return;
+          if (data.type === 'chunk') {
+            this.appendPcmChunk(data.channels);
+          } else if (data.type === 'stopped') {
+            finish();
+          }
+        };
+
+        try {
+          node.port.postMessage({ type: 'stop' });
+        } catch {
+          finish();
+        }
+      });
+    }
+
+    const sampleRate = this.ctx.sampleRate;
+    const channelCount = this.pcmChannelCount;
+    const totalFrames = this.pcmTotalFrames;
+    const chunks = this.pcmChunks;
+
+    this.cleanupRecordingResources();
+    this.pcmChunks = [];
+    this.pcmChannelCount = 0;
+    this.pcmTotalFrames = 0;
+
+    if (totalFrames === 0 || channelCount === 0) {
+      const err = new Error('녹음된 오디오 데이터가 없습니다.');
+      err.code = 'EMPTY_RECORDING';
+      throw err;
+    }
+
+    const originalBuffer = this.ctx.createBuffer(channelCount, totalFrames, sampleRate);
+    for (let ch = 0; ch < channelCount; ch++) {
+      const dst = originalBuffer.getChannelData(ch);
+      let offset = 0;
+      for (const chunk of chunks) {
+        const src = chunk[ch] || chunk[0];
+        dst.set(src, offset);
+        offset += src.length;
+      }
+    }
+
+    return this.buildDecodedResult(originalBuffer);
+  }
+
+  buildDecodedResult(originalBuffer) {
     const reversedBuffer = this.createReversedBuffer(originalBuffer);
     const peaksForward = AudioEngine.extractPeaks(originalBuffer, 512);
     const peaksReverse = [...peaksForward].reverse();
@@ -176,6 +261,13 @@ export class AudioEngine {
       sampleRate: originalBuffer.sampleRate,
       channels: originalBuffer.numberOfChannels,
     };
+  }
+
+  async decodeBlob(blob) {
+    const ctx = await this.ensureContext();
+    const arrayBuffer = await blob.arrayBuffer();
+    const originalBuffer = await ctx.decodeAudioData(arrayBuffer.slice(0));
+    return this.buildDecodedResult(originalBuffer);
   }
 
   createReversedBuffer(originalBuffer) {
