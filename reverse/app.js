@@ -738,29 +738,75 @@ engine.onPlaybackEnd = () => {
   syncUI();
 };
 
-async function refreshMicDevices() {
+const MIC_STORAGE_KEY = 'rewind-mic-device-id';
+
+function loadSavedMicId() {
+  try {
+    return window.localStorage.getItem(MIC_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function saveMicId(deviceId) {
+  try {
+    if (deviceId) {
+      window.localStorage.setItem(MIC_STORAGE_KEY, deviceId);
+    } else {
+      window.localStorage.removeItem(MIC_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+async function refreshMicDevices(activeDeviceId = '') {
   if (!els.micSelect) return;
   const currentValue = els.micSelect.value;
+  const savedValue = loadSavedMicId();
   const devices = await AudioEngine.listInputDevices();
+  const validDevices = devices.filter((d) => d.deviceId);
 
   els.micSelect.innerHTML = '';
-  const defaultOpt = document.createElement('option');
-  defaultOpt.value = '';
-  defaultOpt.textContent = t('micDefault');
-  els.micSelect.appendChild(defaultOpt);
 
-  devices.forEach((dev, idx) => {
+  if (validDevices.length === 0) {
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = '';
+    defaultOpt.textContent = t('micDefault');
+    els.micSelect.appendChild(defaultOpt);
+    els.micSelect.value = '';
+    return;
+  }
+
+  // Put OS default recording device first and communications device last
+  const rank = (id) => {
+    if (id === 'default') return 0;
+    if (id === 'communications') return 2;
+    return 1;
+  };
+  const sorted = validDevices
+    .map((dev, index) => ({ dev, index }))
+    .sort((a, b) => rank(a.dev.deviceId) - rank(b.dev.deviceId) || a.index - b.index)
+    .map(({ dev }) => dev);
+
+  sorted.forEach((dev, idx) => {
     const opt = document.createElement('option');
     opt.value = dev.deviceId;
     opt.textContent = dev.label || t('micUnnamed', { num: idx + 1 });
     els.micSelect.appendChild(opt);
   });
 
-  if (currentValue && Array.from(els.micSelect.options).some((o) => o.value === currentValue)) {
-    els.micSelect.value = currentValue;
-  } else {
-    els.micSelect.value = '';
-  }
+  const ids = new Set(sorted.map((d) => d.deviceId));
+  const preferred = [currentValue, savedValue, 'default', activeDeviceId, sorted[0].deviceId].find(
+    (id) => id && ids.has(id)
+  );
+  els.micSelect.value = preferred || sorted[0].deviceId;
+}
+
+if (els.micSelect) {
+  els.micSelect.addEventListener('change', () => {
+    saveMicId(els.micSelect.value);
+  });
 }
 
 if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === 'function') {
@@ -781,8 +827,8 @@ async function toggleRecording() {
     try {
       const selectedDeviceId = els.micSelect ? els.micSelect.value : '';
       await engine.startRecording({ rawAudio: state.rawMic, deviceId: selectedDeviceId });
-      refreshMicDevices();
       const micInfo = engine.getActiveMicInfo();
+      refreshMicDevices(micInfo.deviceId);
       if (micInfo.muted) {
         showAlertKey('errMicMuted');
       }

@@ -72,7 +72,12 @@ export class AudioEngine {
   }
 
   getActiveMicInfo() {
+    const settings =
+      this.activeMicTrack && typeof this.activeMicTrack.getSettings === 'function'
+        ? this.activeMicTrack.getSettings()
+        : null;
     return {
+      deviceId: settings && settings.deviceId ? settings.deviceId : '',
       label: this.activeMicLabel || '',
       muted: Boolean(this.activeMicTrack && this.activeMicTrack.muted),
       readyState: this.activeMicTrack ? this.activeMicTrack.readyState : '',
