@@ -1,21 +1,13 @@
 (function () {
   const LANG_KEY = 'playground-lang';
 
-  const PROJECTS = [
-    { id: 'home', path: '', icon: '🏠', label: { ko: '홈', en: 'Home' } },
-    { id: 'minesweeper', path: 'minesweeper/', icon: '💣', label: { ko: '지뢰 찾기', en: 'Minesweeper' } },
-    { id: 'reverse', path: 'reverse/', icon: '⏪', label: { ko: '역재생 스튜디오', en: 'Reverse' } },
-  ];
-
   const SHARED_DICT = {
     ko: {
       brandName: 'Playground',
-      navAriaLabel: '프로젝트 탐색',
       langSwitchAriaLabel: '언어 선택',
     },
     en: {
       brandName: 'Playground',
-      navAriaLabel: 'Project navigation',
       langSwitchAriaLabel: 'Language selector',
     },
   };
@@ -90,20 +82,8 @@
     const mount = document.getElementById('pg-header');
     if (!mount) return;
 
-    const nav = mount.querySelector('.pg-nav');
-    if (nav) nav.setAttribute('aria-label', t('navAriaLabel'));
-
     const langSwitch = mount.querySelector('.pg-lang-switch');
     if (langSwitch) langSwitch.setAttribute('aria-label', t('langSwitchAriaLabel'));
-
-    mount.querySelectorAll('.pg-nav-link[data-project-id]').forEach((link) => {
-      const id = link.getAttribute('data-project-id');
-      const project = PROJECTS.find((p) => p.id === id);
-      const labelEl = link.querySelector('.pg-nav-label');
-      if (project && labelEl) {
-        labelEl.textContent = project.label[currentLang] || project.label.en;
-      }
-    });
 
     mount.querySelectorAll('.pg-lang-btn[data-lang]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lang') === currentLang));
@@ -114,23 +94,11 @@
     const mount = document.getElementById('pg-header');
     if (!mount) return;
 
-    const activeProject = mount.getAttribute('data-project') || 'home';
     const root = mount.getAttribute('data-root') || '';
     const homeHref = root ? root : './';
 
     const header = document.createElement('header');
     header.className = 'pg-header';
-
-    const navLinksHtml = PROJECTS.map((p) => {
-      const href = p.path ? `${root}${p.path}` : homeHref;
-      const isActive = p.id === activeProject;
-      const label = p.label[currentLang] || p.label.en;
-      return `
-        <a href="${href}" class="pg-nav-link${isActive ? ' active' : ''}" data-project-id="${p.id}"${isActive ? ' aria-current="page"' : ''}>
-          <span class="pg-nav-icon" aria-hidden="true">${p.icon}</span>
-          <span class="pg-nav-label">${label}</span>
-        </a>`;
-    }).join('');
 
     header.innerHTML = `
       <div class="pg-header-inner">
@@ -145,10 +113,6 @@
           </span>
           <span class="pg-brand-name">Playground</span>
         </a>
-
-        <nav class="pg-nav" aria-label="${t('navAriaLabel')}">
-          ${navLinksHtml}
-        </nav>
 
         <div class="pg-header-right">
           <div class="pg-lang-switch" role="group" aria-label="${t('langSwitchAriaLabel')}">
@@ -222,7 +186,6 @@
   });
 
   window.Playground = {
-    PROJECTS,
     LANG_KEY,
     getLang: () => currentLang,
     setLang: (lang) => setLang(lang, { persist: true }),

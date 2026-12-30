@@ -17,7 +17,7 @@ This repository deploys automatically to `playground.hyuni.dev` via GitHub Pages
 All projects in this repository must share the unified dark studio theme, sticky navigation header, and `KO`/`EN` language switcher:
 
 1. **Shared assets:** Load `../shared/playground.css` (or `shared/playground.css` at root) before project-specific CSS, and include the Google/CDN fonts (`Pretendard Variable`, `Outfit`, `JetBrains Mono`).
-2. **Unified header:** Place `<div id="pg-header" data-project="<id>" data-root="../"></div>` followed by `<script src="../shared/playground.js"></script>` at the top of `<body>`. Add every new subproject to the `PROJECTS` array in `shared/playground.js`.
+2. **Unified header:** Place `<div id="pg-header" data-project="<id>" data-root="../"></div>` followed by `<script src="../shared/playground.js"></script>` at the top of `<body>`.
 3. **Theme tokens:** Use `--pg-*` CSS custom properties from `shared/playground.css` for backgrounds, surfaces, borders, text, radii, and fonts. Scope project resets so they do not override `.pg-header` styles.
 4. **Language support (KO/EN):** Register project translations via `window.Playground.registerI18n({ ko: {...}, en: {...} })`, mark static elements with `data-i18n*` attributes, and listen to the `playground:langchange` event for dynamic UI updates.
 
