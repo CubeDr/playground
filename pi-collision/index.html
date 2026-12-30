@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>파이 충돌 시뮬레이터 (Pi Collision) — Playground | hyuni.dev</title>
+  <meta name="description" content="3Blue1Brown 영상으로 유명한 탄성 충돌 원주율(π) 계산 시뮬레이터. 질량비 1:100ⁿ에서 충돌 횟수가 3, 31, 314, 3141...로 π의 자릿수와 정확히 일치하는 과정을 위상 공간 원과 함께 확인하세요." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="author" content="hyuni.dev" />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="canonical" href="https://playground.hyuni.dev/pi-collision/" />
+  <link rel="manifest" href="../site.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="apple-touch-icon" href="../shared/icon-512.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Playground — hyuni.dev" />
+  <meta property="og:title" content="파이 충돌 시뮬레이터 (Pi Collision) — Playground | hyuni.dev" />
+  <meta property="og:description" content="두 블록의 완전 탄성 충돌 횟수가 왜 3, 31, 314, 3141...처럼 원주율(π)이 될까요? 이벤트 기반 정밀 물리 엔진과 위상 공간 원으로 직접 실험해 보세요." />
+  <meta property="og:url" content="https://playground.hyuni.dev/pi-collision/" />
+  <meta property="og:image" content="https://playground.hyuni.dev/shared/og-pi-collision.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="파이 충돌 시뮬레이터 (Pi Collision) 탄성 충돌 물리 시각화" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="파이 충돌 시뮬레이터 (Pi Collision) — Playground | hyuni.dev" />
+  <meta name="twitter:description" content="두 블록의 완전 탄성 충돌 횟수가 왜 3, 31, 314, 3141...처럼 원주율(π)이 될까요? 이벤트 기반 정밀 물리 엔진과 위상 공간 원으로 직접 실험해 보세요." />
+  <meta name="twitter:image" content="https://playground.hyuni.dev/shared/og-pi-collision.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://playground.hyuni.dev/pi-collision/#app",
+        "name": "파이 충돌 시뮬레이터 (Pi Collision)",
+        "url": "https://playground.hyuni.dev/pi-collision/",
+        "description": "질량비가 100의 거듭제곱인 두 블록의 완전 탄성 충돌을 이벤트 기반으로 정밀 계산해 원주율(π)의 자릿수를 도출하는 인터랙티브 물리 시뮬레이터입니다.",
+        "image": "https://playground.hyuni.dev/shared/og-pi-collision.png",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web Browser",
+        "inLanguage": ["ko", "en"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "hyuni",
+          "url": "https://hyuni.dev"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Playground",
+            "item": "https://playground.hyuni.dev/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "파이 충돌 시뮬레이터 (Pi Collision)",
+            "item": "https://playground.hyuni.dev/pi-collision/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "왜 두 블록의 충돌 횟수가 원주율(π)의 자릿수가 되나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "운동 에너지 보존식을 (√m₂·v₂, √m₁·v₁) 좌표로 그리면 반지름이 일정한 원이 됩니다. 각 충돌은 이 원 위에서 일정한 각도 θ = arctan(√(m₁/m₂))만큼 반사하는 것과 같아 전체 반사 횟수가 π/θ ≈ √(m₂/m₁)·π로 수렴합니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "수백만 번의 충돌을 어떻게 하나도 놓치지 않고 세나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "매 프레임 이동 후 겹침을 검사하는 대신, 다음 벽 충돌 시각과 블록 충돌 시각을 해석적으로 계산하는 이벤트 기반(event-driven) 방식을 사용해 7자리(3,141,592회)까지 정확하게 셉니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "7자리(10¹²)로 설정하면 왜 중간에 잠깐 속도가 느려 보이나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "3,141,592번의 충돌이 매우 짧은 순간에 몰려 있어 브라우저 화면이 멈추지 않도록 한 프레임당 최대 25만 건씩 분할 계산합니다."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/playground.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div id="pg-header" data-project="pi-collision" data-root="../"></div>
+  <script src="../shared/playground.js"></script>
+
+  <main class="pi-shell">
+    <section class="pi-heading">
+      <h1 class="pi-title" data-i18n="title">파이 충돌 시뮬레이터</h1>
+      <p class="pi-hint" data-i18n="hint">Space: 재생/일시정지 · R: 초기화 · 마찰 없는 완전 탄성 충돌</p>
+    </section>
+
+    <section class="pi-deck pg-surface-card">
+      <div class="pi-hud">
+        <div class="pi-stat">
+          <span class="pi-stat-label" data-i18n="collisionsLabel">충돌 횟수</span>
+          <span class="pi-stat-value pi-count" id="collisionCount">0</span>
+        </div>
+        <div class="pi-stat pi-stat-center">
+          <span class="pi-stat-label" data-i18n="massRatioLabel">질량비 (m₁ : m₂)</span>
+          <span class="pi-stat-value pi-ratio" id="massRatioReadout">1 : 1,000,000</span>
+        </div>
+        <div class="pi-stat pi-stat-right">
+          <span class="pi-stat-label" data-i18n="statusLabel">상태</span>
+          <span class="pi-stat-value pi-status" id="statusReadout" data-i18n="statusReady">준비</span>
+        </div>
+      </div>
+
+      <div class="pi-canvas-wrap" id="canvasWrap">
+        <canvas id="piCanvas" data-i18n-aria-label="canvasAria" aria-label="파이 충돌 물리 시뮬레이션 캔버스"></canvas>
+      </div>
+
+      <div class="pi-telemetry">
+        <span class="pi-metric">v₁: <strong id="v1Readout">0.00</strong></span>
+        <span class="pi-metric">v₂: <strong id="v2Readout">-2.20</strong></span>
+        <span class="pi-metric"><span data-i18n="splitLabel">블록 / 벽</span>: <strong id="splitReadout">0 / 0</strong></span>
+      </div>
+
+      <div class="pi-transport">
+        <button type="button" class="pi-btn pi-btn-play" id="playBtn" aria-pressed="false">
+          <span id="playBtnText" data-i18n="btnPlay">▶ 시작</span>
+          <span class="pi-kbd">Space</span>
+        </button>
+        <button type="button" class="pi-btn" id="resetBtn">
+          <span data-i18n="btnReset">↺ 초기화</span>
+          <span class="pi-kbd">R</span>
+        </button>
+        <button type="button" class="pi-toggle" id="soundToggle" aria-pressed="true" data-i18n="toggleSound">🔊 소리</button>
+        <button type="button" class="pi-toggle" id="phaseToggle" aria-pressed="true" data-i18n="togglePhase">📐 위상 공간</button>
+      </div>
+
+      <div class="pi-presets-wrap">
+        <span class="pi-section-label" data-i18n="digitsLabel">목표 π 자릿수 (질량비 m₂ = 100ⁿ⁻¹)</span>
+        <div class="pi-presets" id="digitPresets" role="group" data-i18n-aria-label="digitsAria" aria-label="목표 파이 자릿수 선택">
+          <button type="button" class="pi-chip" data-digits="1" data-i18n="d1">1자리 (1) → 3</button>
+          <button type="button" class="pi-chip" data-digits="2" data-i18n="d2">2자리 (100) → 31</button>
+          <button type="button" class="pi-chip" data-digits="3" data-i18n="d3">3자리 (10⁴) → 314</button>
+          <button type="button" class="pi-chip active" data-digits="4" data-i18n="d4">4자리 (10⁶) → 3,141</button>
+          <button type="button" class="pi-chip" data-digits="5" data-i18n="d5">5자리 (10⁸) → 31,415</button>
+          <button type="button" class="pi-chip" data-digits="6" data-i18n="d6">6자리 (10¹⁰) → 314,159</button>
+          <button type="button" class="pi-chip" data-digits="7" data-i18n="d7">7자리 (10¹²) → 3,141,592</button>
+        </div>
+      </div>
+
+      <div class="pi-speed-wrap">
+        <div class="pi-speed-head">
+          <label for="speedSlider" class="pi-section-label" data-i18n="speedLabel">재생 배속</label>
+          <span class="pi-speed-val" id="speedValue">1.00×</span>
+        </div>
+        <div class="pi-speed-row">
+          <input type="range" id="speedSlider" min="0.1" max="4" step="0.05" value="1" />
+          <div class="pi-speed-chips" id="speedChips" role="group" data-i18n-aria-label="speedAria" aria-label="배속 프리셋">
+            <button type="button" class="pi-speed-chip" data-speed="0.25">0.25×</button>
+            <button type="button" class="pi-speed-chip" data-speed="0.5">0.5×</button>
+            <button type="button" class="pi-speed-chip active" data-speed="1">1×</button>
+            <button type="button" class="pi-speed-chip" data-speed="2">2×</button>
+            <button type="button" class="pi-speed-chip" data-speed="4">4×</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pg-guide" data-i18n-aria-label="guideAria" aria-label="파이 충돌 시뮬레이터 가이드 및 자주 묻는 질문">
+      <h2 class="pg-guide-title" data-i18n="guideTitle">원리 가이드 &amp; 자주 묻는 질문</h2>
+      <div class="pg-guide-grid">
+        <div class="pg-guide-card">
+          <h3 data-i18n="guidePhysicsTitle">물리 설정</h3>
+          <p data-i18n="guidePhysicsBody">마찰과 공기 저항이 없는 바닥에 벽과 두 블록(m₁ = 1, m₂ = 100ⁿ⁻¹)을 놓습니다. 모든 충돌은 운동량과 운동 에너지가 보존되는 완전 탄성 충돌입니다.</p>
+        </div>
+        <div class="pg-guide-card">
+          <h3 data-i18n="guidePhaseTitle">위상 공간 원</h3>
+          <p data-i18n="guidePhaseBody">캔버스 우측 상단 원의 x축은 √m₂·v₂, y축은 √m₁·v₁입니다. 에너지 보존 덕분에 상태 점이 항상 원 위를 움직이며 일정한 각도로 반사해 π가 등장합니다.</p>
+        </div>
+        <div class="pg-guide-card">
+          <h3 data-i18n="guideEventTitle">이벤트 기반 정밀 엔진</h3>
+          <p data-i18n="guideEventBody">프레임 단위로 이동하면 수만~수백만 번의 충돌을 놓칩니다. 대신 다음 충돌 시각(dt)을 수식으로 정확히 계산해 단 한 번의 누락 없이 집계합니다.</p>
+        </div>
+      </div>
+
+      <div class="pg-faq-list">
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq1Q">왜 두 블록의 충돌 횟수가 원주율(π)의 자릿수가 되나요?</h4>
+          <p data-i18n="faq1A">운동 에너지 보존식을 (√m₂·v₂, √m₁·v₁) 좌표로 그리면 반지름이 일정한 원이 됩니다. 각 충돌은 이 원 위에서 일정한 각도 θ = arctan(√(m₁/m₂))만큼 반사하는 것과 같아 전체 반사 횟수가 π/θ ≈ √(m₂/m₁)·π로 수렴합니다.</p>
+        </article>
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq2Q">수백만 번의 충돌을 어떻게 하나도 놓치지 않고 세나요?</h4>
+          <p data-i18n="faq2A">매 프레임 이동 후 겹침을 검사하는 대신, 다음 벽 충돌 시각과 블록 충돌 시각을 해석적으로 계산하는 이벤트 기반(event-driven) 방식을 사용해 7자리(3,141,592회)까지 정확하게 셉니다.</p>
+        </article>
+        <article class="pg-faq-item">
+          <h4 data-i18n="faq3Q">7자리(10¹²)로 설정하면 왜 중간에 잠깐 속도가 느려 보이나요?</h4>
+          <p data-i18n="faq3A">3,141,592번의 충돌이 매우 짧은 순간에 몰려 있어 브라우저 화면이 멈추지 않도록 한 프레임당 최대 25만 건씩 분할 계산합니다.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
